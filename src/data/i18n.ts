@@ -18,6 +18,12 @@ export interface UIStrings {
   lobbyTitle: string;
   lobbyDesc: string;
   roomCodeLabel: string;
+  officialRoomsTab: string;
+  testRoomsTab: string;
+  officialRoomName: (n: number) => string;
+  testRoomName: (n: number) => string;
+  selectRoomLabel: string;
+  selectedRoomStatus: (label: string, tw: number, kr: number) => string;
   roomCodePlaceholder: string;
   generateCode: string;
   nicknameLabel: string;
@@ -120,6 +126,12 @@ export const UI: Record<Lang, UIStrings> = {
     lobbyDesc:
       '同組同學輸入相同的房間代碼即可即時同步。輪到介紹時，介紹方看得到講稿與圖片，對方只看得到圖片，接著再透過提問卡一問一答！',
     roomCodeLabel: '小組房間代碼',
+    officialRoomsTab: '正式房間 (1–8)',
+    testRoomsTab: '測試房間 (1–8)',
+    officialRoomName: (n) => `正式 ${n}`,
+    testRoomName: (n) => `測試 ${n}`,
+    selectRoomLabel: '點選要進入的房間（同組點同一間即可，免密碼）',
+    selectedRoomStatus: (label, tw, kr) => `已選「${label}」：台灣組 ${tw}/5 人・韓國組 ${kr}/5 人`,
     roomCodePlaceholder: '例如 GROUP1 或點右側隨機產生',
     generateCode: '隨機產生',
     nicknameLabel: '你的名字或暱稱',
@@ -220,6 +232,12 @@ export const UI: Record<Lang, UIStrings> = {
     lobbyDesc:
       '같은 조 친구들과 동일한 방 코드를 입력하면 화면이 실시간으로 동기화됩니다. 발표 팀은 대본과 그림을 함께 보고, 듣는 팀은 그림만 본 뒤 질문 카드로 이야기를 나눠요!',
     roomCodeLabel: '모둠 방 코드',
+    officialRoomsTab: '정식 방 (1–8)',
+    testRoomsTab: '테스트 방 (1–8)',
+    officialRoomName: (n) => `정식 ${n}`,
+    testRoomName: (n) => `테스트 ${n}`,
+    selectRoomLabel: '입장할 방을 선택하세요 (같은 조끼리 같은 방 클릭)',
+    selectedRoomStatus: (label, tw, kr) => `「${label}」 선택됨: 대만 팀 ${tw}/5명 · 한국 팀 ${kr}/5명`,
     roomCodePlaceholder: '예: GROUP1 또는 랜덤 생성 클릭',
     generateCode: '랜덤 생성',
     nicknameLabel: '이름 또는 닉네임',
@@ -320,6 +338,12 @@ export const UI: Record<Lang, UIStrings> = {
     lobbyDesc:
       'Join the same room code to stay synced in real time. Presenters see the full script while listeners see only the illustration, then chat through interactive question cards!',
     roomCodeLabel: 'Group Room Code',
+    officialRoomsTab: 'Official Rooms (1–8)',
+    testRoomsTab: 'Test Rooms (1–8)',
+    officialRoomName: (n) => `Room ${n}`,
+    testRoomName: (n) => `Test ${n}`,
+    selectRoomLabel: 'Tap a room to join (same room as your partners, no password)',
+    selectedRoomStatus: (label, tw, kr) => `${label} selected: Taiwan ${tw}/5 · Korea ${kr}/5`,
     roomCodePlaceholder: 'e.g. GROUP1 or click Generate',
     generateCode: 'Generate',
     nicknameLabel: 'Your Name / Nickname',

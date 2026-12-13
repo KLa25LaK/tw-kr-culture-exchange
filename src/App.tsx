@@ -9,7 +9,7 @@ import { TopicSelector } from './components/TopicSelector';
 import { PresenterView } from './components/PresenterView';
 import { ListenerView } from './components/ListenerView';
 import { TeacherPreview } from './components/TeacherPreview';
-import { Lock, PartyPopper, RotateCcw, X } from 'lucide-react';
+import { AlertCircle, Lock, PartyPopper, RotateCcw, X } from 'lucide-react';
 
 const TEACHER_PASSCODE = '7923';
 const TEACHER_UNLOCK_KEY = 'twkr_teacher_unlocked';
@@ -356,6 +356,21 @@ export default function App() {
         onSwitchTeam={() => sendAction({ type: 'switch_team' })}
         onLeave={leaveRoom}
       />
+
+      {/* In-Room Error Banner (e.g., team full when switching, or sync error) */}
+      {errorMessage && (
+        <div className="fixed top-14 left-1/2 z-50 flex max-w-md -translate-x-1/2 items-center gap-2 rounded-2xl border border-[#F3C6BF] bg-[#FDF1EE] px-4 py-2.5 text-xs font-bold text-[#C84330] shadow-lg animate-pop-in">
+          <AlertCircle className="h-4 w-4 shrink-0" />
+          <span>{errorMessage}</span>
+          <button
+            type="button"
+            onClick={clearError}
+            className="ml-1 cursor-pointer rounded-full p-0.5 hover:bg-[#F5DBD6]"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      )}
 
       {/* Toast Notification */}
       {toast && (

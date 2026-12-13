@@ -61,7 +61,7 @@ const PREVIEW_TEXT: Record<
       '共開放 5 組雙視角測試帳號，點選任一組並輸入測試房間密碼後，即可進入同步測試房間，同時檢視台灣組與韓國組雙方畫面（支援最多 5 對 5 同時連線測試）。',
     accountLabel: (n) => `測試帳號 ${n}`,
     accountSub: (n) => `台灣「測試${n}(台)」 × 韓國「테스트${n}(한)」`,
-    inUse: '使用中',
+    inUse: '使用中（請選別組）',
     available: '可進入',
     enterBtn: '輸入密碼進入',
     backBtn: '返回首頁',
@@ -89,7 +89,7 @@ const PREVIEW_TEXT: Record<
       '5개의 양쪽 화면 테스트 계정이 제공됩니다. 계정을 누르고 테스트 방 비밀번호를 입력하면 대만 팀과 한국 팀 화면을 동시에 열어 5대5 실시간 동기화를 테스트할 수 있습니다.',
     accountLabel: (n) => `테스트 계정 ${n}`,
     accountSub: (n) => `대만 「測試${n}(台)」 × 한국 「테스트${n}(한)」`,
-    inUse: '사용 중',
+    inUse: '사용 중 (다른 번호 선택)',
     available: '입장 가능',
     enterBtn: '비밀번호 입력',
     backBtn: '홈으로',
@@ -117,7 +117,7 @@ const PREVIEW_TEXT: Record<
       'Choose any of the 5 dual-view test accounts and enter the test room password to open paired Taiwan & Korea screens for live 5v5 sync testing.',
     accountLabel: (n) => `Test Account ${n}`,
     accountSub: (n) => `Taiwan "測試${n}(台)" × Korea "테스트${n}(한)"`,
-    inUse: 'In Use',
+    inUse: 'In Use (Pick Another)',
     available: 'Available',
     enterBtn: 'Enter Password',
     backBtn: 'Back to Lobby',
@@ -284,8 +284,13 @@ export function TeacherPreview({ lang, onExit }: TeacherPreviewProps) {
                 <button
                   key={slot}
                   type="button"
+                  disabled={isActive}
                   onClick={() => handleRequestSlot(slot)}
-                  className="group flex cursor-pointer flex-col justify-between rounded-2xl border-2 border-[#EAE4DC] bg-white p-4 text-left shadow-xs transition-all hover:-translate-y-0.5 hover:border-[#22201E] hover:shadow-md"
+                  className={`group flex flex-col justify-between rounded-2xl border-2 p-4 text-left shadow-xs transition-all ${
+                    isActive
+                      ? 'cursor-not-allowed border-[#F0E3CE] bg-[#FCF8F2] opacity-70'
+                      : 'cursor-pointer border-[#EAE4DC] bg-white hover:-translate-y-0.5 hover:border-[#22201E] hover:shadow-md'
+                  }`}
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">
@@ -428,22 +433,28 @@ export function TeacherPreview({ lang, onExit }: TeacherPreviewProps) {
             <span>{copy.changeAccountBtn}</span>
           </button>
 
-          {/* Quick Account Switcher 1-5 */}
+          {/* Quick Account Switcher 1-5 (disables slots already occupied by others) */}
           <div className="hidden items-center gap-1 rounded-xl bg-white/10 p-1 sm:flex">
-            {SLOTS.map((slot) => (
-              <button
-                key={slot}
-                type="button"
-                onClick={() => setSelectedSlot(slot)}
-                className={`cursor-pointer rounded-lg px-2 py-0.5 text-xs font-bold transition ${
-                  selectedSlot === slot
-                    ? 'bg-white text-[#22201E]'
-                    : 'text-white/75 hover:bg-white/10 hover:text-white'
-                }`}
-              >
-                #{slot}
-              </button>
-            ))}
+            {SLOTS.map((slot) => {
+              const occupiedByOther = occupiedSlots.has(slot) && slot !== selectedSlot;
+              return (
+                <button
+                  key={slot}
+                  type="button"
+                  disabled={occupiedByOther}
+                  onClick={() => setSelectedSlot(slot)}
+                  className={`rounded-lg px-2 py-0.5 text-xs font-bold transition ${
+                    selectedSlot === slot
+                      ? 'bg-white text-[#22201E]'
+                      : occupiedByOther
+                        ? 'cursor-not-allowed text-white/30 line-through'
+                        : 'cursor-pointer text-white/75 hover:bg-white/10 hover:text-white'
+                  }`}
+                >
+                  #{slot}
+                </button>
+              );
+            })}
           </div>
         </div>
 

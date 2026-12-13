@@ -42,7 +42,15 @@ export function TopBar({
 }: TopBarProps) {
   const t = UI[lang];
   const isHiddenCode = new URLSearchParams(window.location.search).get('hideRoomCode') === '1';
-  const displayRoomCode = isHiddenCode ? 'TEST' : roomState.code;
+  const formatRoomLabel = (code: string): string => {
+    if (isHiddenCode) return 'TEST';
+    const officialMatch = /^ROOM([1-8])$/.exec(code);
+    if (officialMatch) return t.officialRoomName(Number(officialMatch[1]));
+    const testMatch = /^TEST([1-8])$/.exec(code);
+    if (testMatch) return t.testRoomName(Number(testMatch[1]));
+    return code;
+  };
+  const displayRoomCode = formatRoomLabel(roomState.code);
   const [copied, setCopied] = useState(false);
   const [showRoster, setShowRoster] = useState(false);
 

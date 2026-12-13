@@ -121,6 +121,45 @@ function remainingTopicsFor(completed: string[], team: Team): string[] {
   return ALL_TOPICS[team].filter((id) => !done.has(id));
 }
 
+export function subscribeRoomCounts(
+  codes: string[],
+  onUpdate: (countsMap: Record<string, { tw: number; kr: number }>) => void
+): () => void {
+  const db = getFirebaseDb();
+  if (!db) return () => {};
+
+  const countsMap: Record<string, { tw: number; kr: number }> = {};
+  for (const c of codes) {
+    countsMap[c] = { tw: 0, kr: 0 };
+  }
+
+  const unsubs = codes.map((code) =>
+    onValue(
+      ref(db, `rooms/${code}/members`),
+      (snap) => {
+        const val = snap.val() as {
+          tw?: Record<string, Member>;
+          kr?: Record<string, Member>;
+        } | null;
+        countsMap[code] = {
+          tw: val?.tw ? Object.keys(val.tw).length : 0,
+          kr: val?.kr ? Object.keys(val.kr).length : 0,
+        };
+        onUpdate({ ...countsMap });
+      },
+      () => {
+        // ignore read error
+      }
+    )
+  );
+
+  return () => {
+    for (const unsub of unsubs) {
+      unsub();
+    }
+  };
+}
+
 export async function fetchRoomPreview(rawCode: string): Promise<RoomPreview | null> {
   const db = getFirebaseDb();
   const code = normalizeCode(rawCode);
@@ -361,31 +400,51 @@ export function useRoomFirebase() {
         switch (payload.type) {
           case 'switch_team': {
             const targetTeam: Team = myTeam === 'tw' ? 'kr' : 'tw';
-            if (state.members[targetTeam].length >= MAX_TEAM_SIZE) {
+            let targetFull = false;
+
+            const txResult = await runTransaction(roomRef, (current: RawRoomData | null) => {
+              if (!current) return current;
+              const twMap: Record<string, Member> = { ...(current.members?.tw || {}) };
+              const krMap: Record<string, Member> = { ...(current.members?.kr || {}) };
+              const targetMap = targetTeam === 'tw' ? twMap : krMap;
+              const sourceMap = myTeam === 'tw' ? twMap : krMap;
+
+              if (!targetMap[clientId] && Object.keys(targetMap).length >= MAX_TEAM_SIZE) {
+                targetFull = true;
+                return; // abort atomically; original team membership stays untouched
+              }
+
+              delete sourceMap[clientId];
+              targetMap[clientId] = {
+                id: clientId,
+                name: activeNameRef.current,
+                team: targetTeam,
+              };
+
+              return {
+                ...current,
+                members: { tw: twMap, kr: krMap },
+                updatedAt: now,
+                lastEvent: {
+                  kind: 'team_switched',
+                  name: activeNameRef.current,
+                  team: targetTeam,
+                  ts: now,
+                },
+              };
+            });
+
+            if (targetFull || !txResult.committed) {
               setErrorCode('TEAM_FULL');
               setErrorDetail(targetTeam === 'tw' ? 'TW_FULL' : 'KR_FULL');
               return;
             }
+
             const oldMemberRef = ref(db, `rooms/${code}/members/${myTeam}/${clientId}`);
             const newMemberRef = ref(db, `rooms/${code}/members/${targetTeam}/${clientId}`);
-            await onDisconnect(oldMemberRef).cancel();
-            await remove(oldMemberRef);
             activeTeamRef.current = targetTeam;
-            await onDisconnect(newMemberRef).remove();
-            await set(newMemberRef, {
-              id: clientId,
-              name: activeNameRef.current,
-              team: targetTeam,
-            });
-            await update(roomRef, {
-              updatedAt: now,
-              lastEvent: {
-                kind: 'team_switched',
-                name: activeNameRef.current,
-                team: targetTeam,
-                ts: now,
-              },
-            });
+            await onDisconnect(oldMemberRef).cancel().catch(() => {});
+            await onDisconnect(newMemberRef).remove().catch(() => {});
             break;
           }
 
