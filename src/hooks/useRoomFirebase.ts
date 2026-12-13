@@ -43,7 +43,7 @@ interface RawRoomData {
   currentTopicId?: string | null;
   completedTopicIds?: Record<string, boolean> | string[];
   activeQuestionIndex?: number | null;
-  askedQuestionIndices?: Record<string, boolean> | number[];
+  askedQuestionIndices?: Record<string, boolean> | (boolean | number | null | undefined)[];
   lastAnsweredQuestionIndex?: number | null;
   members?: {
     tw?: Record<string, Member>;
@@ -83,12 +83,24 @@ function toStringList(val?: Record<string, boolean> | string[]): string[] {
   return Object.keys(val).filter((k) => Boolean(val[k]));
 }
 
-function toNumberList(val?: Record<string, boolean> | number[]): number[] {
+function toNumberList(
+  val?: Record<string, boolean> | (boolean | number | null | undefined)[]
+): number[] {
   if (!val) return [];
-  if (Array.isArray(val)) return val.filter((n) => Number.isInteger(n));
+  if (Array.isArray(val)) {
+    const result: number[] = [];
+    val.forEach((entry, idx) => {
+      if (entry === true) {
+        result.push(idx);
+      } else if (typeof entry === 'number' && Number.isInteger(entry)) {
+        result.push(entry);
+      }
+    });
+    return result;
+  }
   return Object.keys(val)
     .filter((k) => Boolean(val[k]))
-    .map((k) => Number(k))
+    .map((k) => Number(k.replace(/^q_/, '')))
     .filter((n) => Number.isInteger(n));
 }
 
@@ -530,7 +542,7 @@ export function useRoomFirebase() {
             if (!isPresenter || state.phase !== 'qa' || state.activeQuestionIndex === null) return;
             const answeredIdx = state.activeQuestionIndex;
             await update(roomRef, {
-              [`askedQuestionIndices/${answeredIdx}`]: true,
+              [`askedQuestionIndices/q_${answeredIdx}`]: true,
               lastAnsweredQuestionIndex: answeredIdx,
               activeQuestionIndex: null,
               updatedAt: now,

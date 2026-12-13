@@ -72,11 +72,11 @@ export function TopBar({
   return (
     <>
       <header className="sticky top-0 z-30 h-12 border-b border-[#EAE4DC] bg-[#FAF8F5]/95 backdrop-blur-md">
-        <div className="mx-auto flex h-full max-w-6xl items-center justify-between gap-1.5 px-2.5 sm:px-5">
-          {/* Left: Room code + status dot + copy */}
-          <div className="flex min-w-0 items-center gap-1.5">
-            <div className="flex items-center gap-1.5 rounded-lg border border-[#E6DFD6] bg-white px-2 py-1 shadow-2xs">
-              <span className="font-mono text-xs font-bold tracking-wide text-[#22201E]">
+        <div className="mx-auto flex h-full max-w-6xl items-center justify-between gap-1.5 px-2 sm:px-5">
+          {/* Left: Room code + status dot + roster (compact so 390px mobile never overlaps!) */}
+          <div className="flex min-w-0 items-center gap-1 sm:gap-1.5">
+            <div className="flex shrink-0 items-center gap-1 rounded-lg border border-[#E6DFD6] bg-white px-1.5 py-1 shadow-2xs sm:px-2">
+              <span className="max-w-[68px] truncate font-mono text-[11px] font-bold tracking-wide text-[#22201E] sm:max-w-none sm:text-xs">
                 {displayRoomCode}
               </span>
               <span
@@ -86,9 +86,9 @@ export function TopBar({
                 }`}
               >
                 {status === 'connected' ? (
-                  <Wifi className="h-3.5 w-3.5" />
+                  <Wifi className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
                 ) : (
-                  <WifiOff className="h-3.5 w-3.5" />
+                  <WifiOff className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
                 )}
               </span>
             </div>
@@ -98,7 +98,7 @@ export function TopBar({
                 type="button"
                 onClick={handleCopyInvite}
                 title={t.copyLink}
-                className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#E6DFD6] bg-white px-2 py-1 text-[11px] font-semibold text-[#4A4540] transition hover:bg-[#F5F1EB]"
+                className="hidden cursor-pointer items-center gap-1 rounded-lg border border-[#E6DFD6] bg-white px-2 py-1 text-[11px] font-semibold text-[#4A4540] transition hover:bg-[#F5F1EB] sm:inline-flex"
               >
                 {copied ? (
                   <Check className="h-3.5 w-3.5 text-[#1F8A64]" />
@@ -114,11 +114,11 @@ export function TopBar({
               type="button"
               onClick={() => setShowRoster(true)}
               title={t.onlineRoster}
-              className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#E6DFD6] bg-white px-2 py-1 text-[11px] font-semibold transition hover:bg-[#F5F1EB]"
+              className="inline-flex shrink-0 cursor-pointer items-center gap-0.5 rounded-lg border border-[#E6DFD6] bg-white px-1.5 py-1 text-[11px] font-semibold transition hover:bg-[#F5F1EB] sm:gap-1 sm:px-2"
             >
               <Users className="hidden h-3 w-3 text-[#7A736A] sm:inline" />
               <span
-                className={`rounded px-1 ${
+                className={`rounded px-0.5 sm:px-1 ${
                   myTeam === 'tw' ? 'bg-[#FDF1EE] text-[#C84330]' : 'text-[#6B655E]'
                 }`}
               >
@@ -126,7 +126,7 @@ export function TopBar({
               </span>
               <span className="text-[#D4CBBF]">/</span>
               <span
-                className={`rounded px-1 ${
+                className={`rounded px-0.5 sm:px-1 ${
                   myTeam === 'kr' ? 'bg-[#EEF4FC] text-[#245391]' : 'text-[#6B655E]'
                 }`}
               >
