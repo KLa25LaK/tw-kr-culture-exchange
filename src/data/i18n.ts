@@ -17,6 +17,7 @@ export interface UIStrings {
   lobbyBadge: string;
   lobbyTitle: string;
   lobbyDesc: string;
+  videoCallNote: string;
   roomCodeLabel: string;
   officialRoomsTab: string;
   testRoomsTab: string;
@@ -56,6 +57,10 @@ export interface UIStrings {
   progressLabel: (done: number, total: number) => string;
   dualLangLabel: string;
   dualLangOff: string;
+  resetThisRoomBtn: string;
+  resetThisRoomConfirm: string;
+  wrongTeamHint: string;
+  pushedToPartnerNotice: (num: number) => string;
 
   // Selecting phase
   yourTurnToPresent: string;
@@ -124,7 +129,9 @@ export const UI: Record<Lang, UIStrings> = {
     lobbyBadge: '視訊交流互動指南',
     lobbyTitle: '用生活文化開啟台韓對話',
     lobbyDesc:
-      '同組同學輸入相同的房間代碼即可即時同步。輪到介紹時，介紹方看得到講稿與圖片，對方只看得到圖片，接著再透過提問卡一問一答！',
+      '同組同學點選同一間房即可即時同步。輪到介紹時，介紹方看得到講稿與圖片，對方只看得到圖片，接著再透過提問卡一問一答！',
+    videoCallNote:
+      '視訊與語音請使用老師提供的會議（如 Meet / Zoom），本網頁只負責同步圖片、講稿與提問卡。',
     roomCodeLabel: '小組房間代碼',
     officialRoomsTab: '正式房間 (1–8)',
     testRoomsTab: '測試房間 (1–8)',
@@ -164,9 +171,13 @@ export const UI: Record<Lang, UIStrings> = {
     membersCount: (count) => `${count}/5 人`,
     noMembersYet: '等待同學加入...',
     youBadge: '你',
-    progressLabel: (done, total) => `已完成 ${done} / ${total} 題`,
-    dualLangLabel: '雙語對照',
-    dualLangOff: '關閉',
+    progressLabel: (done, total) => `已完成 ${done} / ${total} 個主題`,
+    dualLangLabel: '雙語',
+    dualLangOff: '無',
+    resetThisRoomBtn: '重置本房進度',
+    resetThisRoomConfirm: '確定要清空這個房間目前的進度，重新從 0 / 14 個主題開始嗎？',
+    wrongTeamHint: '選錯組別了嗎？',
+    pushedToPartnerNotice: (num) => `問題 ${num} 已顯示在對方螢幕，答完請按下方按鈕（不需全問完）`,
 
     yourTurnToPresent: '輪到你們組介紹囉！',
     pickTopicTitle: '請挑選一個尚未介紹的主題',
@@ -187,21 +198,21 @@ export const UI: Record<Lang, UIStrings> = {
     backToTopicsBtn: '重選主題',
     finishIntroBtn: '介紹完畢，進入提問',
     listenerIntroBadge: (team) => `${team}正在介紹中`,
-    listenerIntroHint: '請看圖並專心聆聽對方的視訊介紹，等等會有互動提問喔！',
+    listenerIntroHint: '介紹組看得到講稿，你只需要看圖、專心聽對方說（沒有文字是正常的喔！）',
 
     qaModeBadge: '提問互動中',
-    qaInstruction: '點選你想問的問題，對方的螢幕會立刻跳出這道題目。',
+    qaInstruction: '點選想問的問題即可顯示給對方（不需 5 問全問完，隨時可結束本主題）。',
     toggleScriptPeek: '查看講稿',
     hideScriptPeek: '收起講稿',
     questionLabel: (num) => `問題 ${num}`,
     askingNowBadge: '對方螢幕顯示中',
     askedBadge: '已問過',
     clickToShowOnPartner: '點此顯示給對方',
-    markAnsweredBtn: '回答完了',
-    hideQuestionBtn: '收回題目',
-    endTopicAndSwapBtn: (nextTeam) => `結束這題，換${nextTeam}介紹`,
+    markAnsweredBtn: '這一問答完了',
+    hideQuestionBtn: '收回',
+    endTopicAndSwapBtn: (nextTeam) => `結束本主題，換${nextTeam}介紹`,
     endTopicFinishBtn: '完成最後一個主題',
-    askedProgress: (count, total) => `已討論 ${count} / ${total} 題`,
+    askedProgress: (count, total) => `已討論 ${count} / ${total} 問`,
 
     listenerQaWaitingTitle: '介紹完畢！準備回答問題',
     listenerQaWaitingDesc: (team) => `${team}正在挑選問題，選好後題目會直接跳出來喔。`,
@@ -230,7 +241,9 @@ export const UI: Record<Lang, UIStrings> = {
     lobbyBadge: '화상 교류 인터랙티브 가이드',
     lobbyTitle: '일상 문화로 여는 한-대만 대화',
     lobbyDesc:
-      '같은 조 친구들과 동일한 방 코드를 입력하면 화면이 실시간으로 동기화됩니다. 발표 팀은 대본과 그림을 함께 보고, 듣는 팀은 그림만 본 뒤 질문 카드로 이야기를 나눠요!',
+      '같은 조 친구들과 같은 방을 누르면 화면이 실시간 동기화됩니다. 발표 팀은 대본과 그림을 보고, 듣는 팀은 그림만 본 뒤 질문 카드로 대화해요!',
+    videoCallNote:
+      '화상 통화는 선생님이 안내한 회의(Zoom/Meet 등)로 진행하세요. 이 페이지는 그림·대본·질문 동기화 전용입니다.',
     roomCodeLabel: '모둠 방 코드',
     officialRoomsTab: '정식 방 (1–8)',
     testRoomsTab: '테스트 방 (1–8)',
@@ -270,9 +283,13 @@ export const UI: Record<Lang, UIStrings> = {
     membersCount: (count) => `${count}/5명`,
     noMembersYet: '친구들의 입장을 기다리는 중...',
     youBadge: '나',
-    progressLabel: (done, total) => `완료 ${done} / ${total}개`,
-    dualLangLabel: '이중 언어',
-    dualLangOff: '끄기',
+    progressLabel: (done, total) => `완료 ${done} / ${total}개 주제`,
+    dualLangLabel: '자막',
+    dualLangOff: '없음',
+    resetThisRoomBtn: '이 방 진행 초기화',
+    resetThisRoomConfirm: '이 방의 진행 기록을 초기화하고 0 / 14개 주제부터 다시 시작할까요?',
+    wrongTeamHint: '팀을 잘못 선택했나요?',
+    pushedToPartnerNotice: (num) => `질문 ${num}이 상대방 화면에 표시 중이에요 (다 묻지 않아도 언제든 주제 종료 가능)`,
 
     yourTurnToPresent: '우리 팀이 소개할 차례예요!',
     pickTopicTitle: '아직 소개하지 않은 주제를 선택하세요',
@@ -293,19 +310,19 @@ export const UI: Record<Lang, UIStrings> = {
     backToTopicsBtn: '주제 다시 고르기',
     finishIntroBtn: '소개 완료, 질문으로 이동',
     listenerIntroBadge: (team) => `${team} 소개 중`,
-    listenerIntroHint: '그림을 보면서 상대방의 이야기를 들어 보세요. 곧 질문이 올라와요!',
+    listenerIntroHint: '발표 팀만 대본을 볼 수 있어요. 그림을 보며 이야기를 들어 주세요 (글이 없는 것이 정상이에요!).',
 
     qaModeBadge: '질문 시간',
-    qaInstruction: '물어보고 싶은 질문을 누르면 상대방 화면에 바로 팝업으로 뜹니다.',
+    qaInstruction: '질문을 누르면 상대방 화면에 바로 뜹니다 (5개를 다 묻지 않아도 언제든 끝낼 수 있어요).',
     toggleScriptPeek: '대본 보기',
     hideScriptPeek: '대본 접기',
     questionLabel: (num) => `질문 ${num}`,
     askingNowBadge: '상대방 화면에 표시 중',
     askedBadge: '질문 완료',
     clickToShowOnPartner: '눌러서 상대방에게 띄우기',
-    markAnsweredBtn: '답변 완료',
-    hideQuestionBtn: '질문 내리기',
-    endTopicAndSwapBtn: (nextTeam) => `이 주제 끝내기 (${nextTeam} 차례로)`,
+    markAnsweredBtn: '이 질문 답변 완료',
+    hideQuestionBtn: '내리기',
+    endTopicAndSwapBtn: (nextTeam) => `이 주제 끝내기 (${nextTeam} 차례)`,
     endTopicFinishBtn: '마지막 주제 완료하기',
     askedProgress: (count, total) => `${count} / ${total}개 질문 완료`,
 
@@ -336,7 +353,9 @@ export const UI: Record<Lang, UIStrings> = {
     lobbyBadge: 'Video Call Exchange Companion',
     lobbyTitle: 'Spark Everyday Cultural Conversations',
     lobbyDesc:
-      'Join the same room code to stay synced in real time. Presenters see the full script while listeners see only the illustration, then chat through interactive question cards!',
+      'Tap the same room as your partners to sync live. Presenters see the full script while listeners see only the illustration, then chat with interactive question cards!',
+    videoCallNote:
+      'Use your teacher’s video call (Zoom/Meet) for camera & voice — this page only syncs illustrations, scripts, and Q&A cards.',
     roomCodeLabel: 'Group Room Code',
     officialRoomsTab: 'Official Rooms (1–8)',
     testRoomsTab: 'Test Rooms (1–8)',
@@ -376,9 +395,13 @@ export const UI: Record<Lang, UIStrings> = {
     membersCount: (count) => `${count}/5`,
     noMembersYet: 'Waiting for teammates...',
     youBadge: 'You',
-    progressLabel: (done, total) => `${done} / ${total} Topics Done`,
-    dualLangLabel: 'Subtitles',
+    progressLabel: (done, total) => `${done} / ${total} Topics`,
+    dualLangLabel: 'Sub',
     dualLangOff: 'Off',
+    resetThisRoomBtn: 'Reset Room Progress',
+    resetThisRoomConfirm: 'Reset all completed topics in this room back to 0 / 14?',
+    wrongTeamHint: 'Picked the wrong team?',
+    pushedToPartnerNotice: (num) => `Question ${num} is live on partners’ screens (you can finish the topic anytime)`,
 
     yourTurnToPresent: 'Your Team’s Turn to Present!',
     pickTopicTitle: 'Choose an Unpresented Topic',
@@ -399,21 +422,21 @@ export const UI: Record<Lang, UIStrings> = {
     backToTopicsBtn: 'Pick Another Topic',
     finishIntroBtn: 'Finish Intro & Start Q&A',
     listenerIntroBadge: (team) => `${team} is presenting`,
-    listenerIntroHint: 'Enjoy the illustration and listen to your partners over video call!',
+    listenerIntroHint: 'Only presenters see the script — just look at the illustration and listen (no text here is normal!).',
 
     qaModeBadge: 'Q&A Session',
-    qaInstruction: 'Click a question to pop it up live on your partners’ screens.',
+    qaInstruction: 'Tap a question to show it to partners (no need to ask all 5 — finish the topic anytime).',
     toggleScriptPeek: 'Show Script',
     hideScriptPeek: 'Hide Script',
     questionLabel: (num) => `Question ${num}`,
     askingNowBadge: 'Showing on Partner Screen',
     askedBadge: 'Asked',
     clickToShowOnPartner: 'Click to show partner',
-    markAnsweredBtn: 'Answered',
-    hideQuestionBtn: 'Hide Question',
-    endTopicAndSwapBtn: (nextTeam) => `End Topic → ${nextTeam}’s Turn`,
+    markAnsweredBtn: 'Done with This Question',
+    hideQuestionBtn: 'Hide',
+    endTopicAndSwapBtn: (nextTeam) => `Finish Topic → ${nextTeam}’s Turn`,
     endTopicFinishBtn: 'Complete Final Topic',
-    askedProgress: (count, total) => `${count} / ${total} Discussed`,
+    askedProgress: (count, total) => `${count} / ${total} Questions`,
 
     listenerQaWaitingTitle: 'Intro Finished! Ready for Questions',
     listenerQaWaitingDesc: (team) => `${team} is picking a question — it will pop up here shortly.`,

@@ -13,6 +13,7 @@ import {
   ArrowLeftRight,
   X,
   Subtitles,
+  RotateCcw,
 } from 'lucide-react';
 
 interface TopBarProps {
@@ -25,6 +26,7 @@ interface TopBarProps {
   clientId: string;
   status: ConnectionStatus;
   onSwitchTeam: () => void;
+  onResetRoom: () => void;
   onLeave: () => void;
 }
 
@@ -38,6 +40,7 @@ export function TopBar({
   clientId,
   status,
   onSwitchTeam,
+  onResetRoom,
   onLeave,
 }: TopBarProps) {
   const t = UI[lang];
@@ -137,9 +140,10 @@ export function TopBar({
 
           {/* Right: Language switcher + Leave */}
           <div className="flex shrink-0 items-center gap-1.5">
-            {/* Optional dual-language subtitle toggle on wide screens */}
+            {/* Optional dual-language subtitle toggle on wide screens (clearly labeled so "無/Off" isn't mistaken for sync off) */}
             <div className="hidden items-center gap-1 rounded-full border border-[#E6DFD6] bg-white/80 px-2 py-0.5 xl:flex">
               <Subtitles className="h-3 w-3 text-[#8A8278]" />
+              <span className="text-[10px] font-semibold text-[#7A736A]">{t.dualLangLabel}:</span>
               <button
                 type="button"
                 onClick={() => onSubLangChange(null)}
@@ -288,27 +292,47 @@ export function TopBar({
               </div>
             </div>
 
-            <div className="mt-4 flex items-center justify-between gap-2 border-t border-[#F0EAE2] pt-3">
-              <button
-                type="button"
-                onClick={() => {
-                  onSwitchTeam();
-                  setShowRoster(false);
-                }}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#E6DFD6] bg-white px-3 py-2 text-xs font-semibold text-[#4A4540] hover:bg-[#F5F1EB]"
-              >
-                <ArrowLeftRight className="h-3.5 w-3.5" />
-                {t.switchTeam} ({myTeam === 'tw' ? t.teamName.kr : t.teamName.tw})
-              </button>
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#F0EAE2] pt-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    onSwitchTeam();
+                    setShowRoster(false);
+                  }}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#E6DFD6] bg-white px-3 py-2 text-xs font-semibold text-[#4A4540] hover:bg-[#F5F1EB]"
+                >
+                  <ArrowLeftRight className="h-3.5 w-3.5" />
+                  {t.switchTeam} ({myTeam === 'tw' ? t.teamName.kr : t.teamName.tw})
+                </button>
 
-              <button
-                type="button"
-                onClick={handleCopyInvite}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#22201E] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#3A3734]"
-              >
-                {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-                {copied ? t.copied : t.copyLink}
-              </button>
+                {!isHiddenCode && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (window.confirm(t.resetThisRoomConfirm)) {
+                        onResetRoom();
+                        setShowRoster(false);
+                      }
+                    }}
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-[#F0D5CF] bg-[#FDF7F5] px-3 py-2 text-xs font-semibold text-[#C84330] hover:bg-[#FCECE8]"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" />
+                    {t.resetThisRoomBtn}
+                  </button>
+                )}
+              </div>
+
+              {!isHiddenCode && (
+                <button
+                  type="button"
+                  onClick={handleCopyInvite}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#22201E] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#3A3734]"
+                >
+                  {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                  {copied ? t.copied : t.copyLink}
+                </button>
+              )}
             </div>
           </div>
         </div>

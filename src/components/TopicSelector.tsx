@@ -10,6 +10,7 @@ interface TopicSelectorProps {
   myTeam: Team;
   onSelectTopic: (topicId: string) => void;
   onSwapTurn: () => void;
+  onSwitchTeam: () => void;
 }
 
 export function TopicSelector({
@@ -19,6 +20,7 @@ export function TopicSelector({
   myTeam,
   onSelectTopic,
   onSwapTurn,
+  onSwitchTeam,
 }: TopicSelectorProps) {
   const t = UI[lang];
   const isMyTurn = roomState.presentingTeam === myTeam;
@@ -73,6 +75,18 @@ export function TopicSelector({
         <p className="mt-2.5 text-xs font-medium text-[#8A8278]">
           {t.progressLabel(roomState.completedTopicIds.length, 14)}
         </p>
+
+        {/* Direct team-switch shortcut in case a student accidentally picked the wrong team */}
+        <button
+          type="button"
+          onClick={onSwitchTeam}
+          className="mt-5 inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#E6DFD6] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#5E5851] transition hover:border-[#22201E] hover:text-[#22201E]"
+        >
+          <ArrowLeftRight className="h-3.5 w-3.5" />
+          <span>
+            {t.wrongTeamHint} {t.switchTeam} ({myTeam === 'tw' ? t.teamName.kr : t.teamName.tw})
+          </span>
+        </button>
       </div>
     );
   }

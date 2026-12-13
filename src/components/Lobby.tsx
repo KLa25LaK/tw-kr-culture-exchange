@@ -4,7 +4,7 @@ import { UI } from '../data/i18n';
 import { subscribeRoomCounts } from '../hooks/useRoomFirebase';
 import { isFirebaseConfigured } from '../firebaseConfig';
 import { LanguageSwitcher } from './LanguageSwitcher';
-import { Users, ArrowRight, AlertCircle, Lock, FlaskConical, Sparkles } from 'lucide-react';
+import { Users, ArrowRight, AlertCircle, Lock, FlaskConical, Sparkles, Video } from 'lucide-react';
 
 interface LobbyProps {
   lang: Lang;
@@ -119,15 +119,6 @@ export function Lobby({
         </div>
 
         <div className="flex shrink-0 items-center gap-1.5">
-          <button
-            type="button"
-            onClick={onOpenTeacherPreview}
-            title={t.teacherPreviewBtn}
-            className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#E6DFD6] bg-white px-2.5 py-1 text-[11px] font-bold text-[#4A4540] shadow-2xs transition hover:border-[#22201E] hover:bg-[#22201E] hover:text-white"
-          >
-            <Lock className="h-3 w-3" />
-            <span className="hidden sm:inline">{t.teacherPreviewBtn}</span>
-          </button>
           <LanguageSwitcher lang={lang} onChange={onLangChange} compact />
         </div>
       </header>
@@ -141,6 +132,12 @@ export function Lobby({
               onSubmit={handleSubmit}
               className="rounded-3xl border border-[#E6DFD6] bg-white p-4 shadow-md sm:p-5"
             >
+              {/* Clear note that video/audio happens in teacher's Zoom/Meet */}
+              <div className="mb-3 flex items-start gap-2 rounded-2xl border border-[#E6EEF8] bg-[#F5F9FE] px-3 py-2 text-[11px] leading-snug font-semibold text-[#2A5385] sm:text-xs">
+                <Video className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                <span>{t.videoCallNote}</span>
+              </div>
+
               <div className="space-y-3.5">
                 {/* 8 Official Rooms / 8 Test Rooms Selector */}
                 <div>
@@ -414,6 +411,18 @@ export function Lobby({
           </div>
         </div>
       </main>
+
+      {/* Subtle footer link for Teacher Dual-View so students never think a lock icon means the site needs a password */}
+      <footer className="mx-auto flex w-full max-w-6xl items-center justify-center px-3 pb-4 sm:justify-end sm:px-6">
+        <button
+          type="button"
+          onClick={onOpenTeacherPreview}
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-medium text-[#9A9288] transition hover:bg-white hover:text-[#4A4540]"
+        >
+          <Lock className="h-3 w-3" />
+          <span>{t.teacherPreviewBtn}</span>
+        </button>
+      </footer>
     </div>
   );
 }

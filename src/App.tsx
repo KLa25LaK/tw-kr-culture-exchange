@@ -354,6 +354,7 @@ export default function App() {
         clientId={clientId}
         status={status}
         onSwitchTeam={() => sendAction({ type: 'switch_team' })}
+        onResetRoom={() => sendAction({ type: 'reset_room', presentingTeam: 'tw' })}
         onLeave={leaveRoom}
       />
 
@@ -372,9 +373,9 @@ export default function App() {
         </div>
       )}
 
-      {/* Toast Notification */}
+      {/* Toast Notification — placed safely below TopBar with pointer-events-none so it NEVER blocks bottom buttons! */}
       {toast && (
-        <div className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-full bg-[#22201E] px-5 py-3 text-sm font-bold text-white shadow-lg animate-pop-in">
+        <div className="pointer-events-none fixed top-14 left-1/2 z-50 max-w-[90vw] -translate-x-1/2 rounded-full bg-[#22201E]/95 px-4 py-2 text-center text-xs font-bold text-white shadow-lg sm:text-sm animate-pop-in">
           {toast}
         </div>
       )}
@@ -409,6 +410,7 @@ export default function App() {
             myTeam={myTeam}
             onSelectTopic={(topicId) => sendAction({ type: 'select_topic', topicId })}
             onSwapTurn={() => sendAction({ type: 'swap_starting_team' })}
+            onSwitchTeam={() => sendAction({ type: 'switch_team' })}
           />
         )}
 
