@@ -41,6 +41,8 @@ export function TopBar({
   onLeave,
 }: TopBarProps) {
   const t = UI[lang];
+  const isHiddenCode = new URLSearchParams(window.location.search).get('hideRoomCode') === '1';
+  const displayRoomCode = isHiddenCode ? 'TEST' : roomState.code;
   const [copied, setCopied] = useState(false);
   const [showRoster, setShowRoster] = useState(false);
 
@@ -67,7 +69,7 @@ export function TopBar({
           <div className="flex min-w-0 items-center gap-1.5">
             <div className="flex items-center gap-1.5 rounded-lg border border-[#E6DFD6] bg-white px-2 py-1 shadow-2xs">
               <span className="font-mono text-xs font-bold tracking-wide text-[#22201E]">
-                {roomState.code}
+                {displayRoomCode}
               </span>
               <span
                 title={status === 'connected' ? t.connected : t.reconnecting}
@@ -83,19 +85,21 @@ export function TopBar({
               </span>
             </div>
 
-            <button
-              type="button"
-              onClick={handleCopyInvite}
-              title={t.copyLink}
-              className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#E6DFD6] bg-white px-2 py-1 text-[11px] font-semibold text-[#4A4540] transition hover:bg-[#F5F1EB]"
-            >
-              {copied ? (
-                <Check className="h-3.5 w-3.5 text-[#1F8A64]" />
-              ) : (
-                <Copy className="h-3.5 w-3.5 text-[#8A8278]" />
-              )}
-              <span className="hidden lg:inline">{copied ? t.copied : t.copyLink}</span>
-            </button>
+            {!isHiddenCode && (
+              <button
+                type="button"
+                onClick={handleCopyInvite}
+                title={t.copyLink}
+                className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#E6DFD6] bg-white px-2 py-1 text-[11px] font-semibold text-[#4A4540] transition hover:bg-[#F5F1EB]"
+              >
+                {copied ? (
+                  <Check className="h-3.5 w-3.5 text-[#1F8A64]" />
+                ) : (
+                  <Copy className="h-3.5 w-3.5 text-[#8A8278]" />
+                )}
+                <span className="hidden lg:inline">{copied ? t.copied : t.copyLink}</span>
+              </button>
+            )}
 
             {/* Compact Team Roster Pill */}
             <button
@@ -179,7 +183,7 @@ export function TopBar({
               <div>
                 <h3 className="text-base font-bold text-[#22201E]">{t.onlineRoster}</h3>
                 <p className="text-xs text-[#7A736A]">
-                  {t.roomLabel} {roomState.code} · {t.progressLabel(roomState.completedTopicIds.length, 14)}
+                  {t.roomLabel} {displayRoomCode} · {t.progressLabel(roomState.completedTopicIds.length, 14)}
                 </p>
               </div>
               <button
