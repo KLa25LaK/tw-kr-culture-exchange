@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <linearGradient id="skyWarm" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#D7EBF0"/>
+      <stop offset="60%" stop-color="#FAF2E1"/>
+      <stop offset="100%" stop-color="#F6E4C8"/>
+    </linearGradient>
+    <linearGradient id="groundGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#E7D4B5"/>
+      <stop offset="100%" stop-color="#D7BE98"/>
+    </linearGradient>
+    <radialGradient id="sunGlow" cx="50%" cy="22%" r="48%">
+      <stop offset="0%" stop-color="#FFF9DC" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#FFF9DC" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Sunlit campus courtyard sky -->
+  <rect width="800" height="420" fill="url(#skyWarm)"/>
+  <rect width="800" height="420" fill="url(#sunGlow)"/>
+
+  <!-- Soft distant school building & trees -->
+  <g opacity="0.85">
+    <rect x="48" y="210" width="210" height="205" rx="6" fill="#F4E3C9" stroke="#9B7E69" stroke-width="2.5"/>
+    <rect x="74" y="238" width="44" height="48" rx="4" fill="#CBE0E6" stroke="#9B7E69" stroke-width="2"/>
+    <rect x="136" y="238" width="44" height="48" rx="4" fill="#CBE0E6" stroke="#9B7E69" stroke-width="2"/>
+    <rect x="198" y="238" width="40" height="48" rx="4" fill="#CBE0E6" stroke="#9B7E69" stroke-width="2"/>
+    <rect x="74" y="308" width="44" height="48" rx="4" fill="#CBE0E6" stroke="#9B7E69" stroke-width="2"/>
+    <rect x="136" y="308" width="44" height="48" rx="4" fill="#CBE0E6" stroke="#9B7E69" stroke-width="2"/>
+  </g>
+
+  <!-- Soft blossom & green courtyard trees -->
+  <g>
+    <path d="M690,415 L690,260" stroke="#9E7C64" stroke-width="18" stroke-linecap="round"/>
+    <circle cx="660" cy="210" r="68" fill="#A5C79D" opacity="0.85"/>
+    <circle cx="725" cy="235" r="62" fill="#8FB688" opacity="0.85"/>
+    <circle cx="620" cy="255" r="48" fill="#BAD6AE" opacity="0.85"/>
+    <!-- Subtle cherry-blossom pink accents -->
+    <circle cx="120" cy="175" r="56" fill="#F4C8C2" opacity="0.72"/>
+    <circle cx="64" cy="205" r="46" fill="#F8D8D2" opacity="0.72"/>
+    <circle cx="168" cy="200" r="40" fill="#EBB6AF" opacity="0.65"/>
+  </g>
+
+  <!-- Courtyard ground -->
+  <path d="M0,410 Q400,392 800,410 L800,600 L0,600 Z" fill="url(#groundGrad)"/>
+  <path d="M0,410 Q400,392 800,410" fill="none" stroke="#9E826B" stroke-width="2.5"/>
+
+  <!-- Floating Speech Bubble Left (Birthday cake icon — zero text!) -->
+  <g transform="translate(226, 62)">
+    <rect width="150" height="108" rx="26" fill="#FFFDF9" stroke="#6D5444" stroke-width="3.2"/>
+    <path d="M52,106 L34,132 L78,106 Z" fill="#FFFDF9" stroke="#6D5444" stroke-width="3.2" stroke-linejoin="round"/>
+    <line x1="53" y1="106" x2="77" y2="106" stroke="#FFFDF9" stroke-width="4.5"/>
+    <!-- Cute Birthday Cake Icon -->
+    <g transform="translate(38, 22)">
+      <!-- Candle & Flame -->
+      <rect x="33" y="10" width="8" height="22" rx="3" fill="#83B5AD" stroke="#624B3E" stroke-width="2"/>
+      <path d="M37,0 Q44,8 37,13 Q30,8 37,0 Z" fill="#F2B14B" stroke="#C97C2B" stroke-width="1.5"/>
+      <!-- Cake body -->
+      <rect x="8" y="32" width="58" height="36" rx="8" fill="#F7D9A8" stroke="#624B3E" stroke-width="2.5"/>
+      <!-- Pink frosting drip -->
+      <path d="M8,40 Q18,52 28,42 Q38,54 48,42 Q58,52 66,40 L66,36 Q66,30 58,30 L16,30 Q8,30 8,36 Z" fill="#EE948A" stroke="#624B3E" stroke-width="2.2"/>
+      <!-- Plate -->
+      <ellipse cx="37" cy="70" rx="38" ry="6" fill="#E8DFD1" stroke="#624B3E" stroke-width="2"/>
+    </g>
+  </g>
+
+  <!-- Floating Speech Bubble Right (Calendar & Star icon — zero text!) -->
+  <g transform="translate(432, 76)">
+    <rect width="150" height="108" rx="26" fill="#FFFDF9" stroke="#6D5444" stroke-width="3.2"/>
+    <path d="M98,106 L116,132 L72,106 Z" fill="#FFFDF9" stroke="#6D5444" stroke-width="3.2" stroke-linejoin="round"/>
+    <line x1="73" y1="106" x2="97" y2="106" stroke="#FFFDF9" stroke-width="4.5"/>
+    <!-- Cute Calendar Icon (no numbers!) -->
+    <g transform="translate(39, 20)">
+      <rect x="6" y="12" width="60" height="54" rx="10" fill="#FFF9EE" stroke="#624B3E" stroke-width="2.5"/>
+      <path d="M6,26 L66,26 L66,20 Q66,12 58,12 L14,12 Q6,12 6,20 Z" fill="#6F9CC4" stroke="#624B3E" stroke-width="2.5"/>
+      <rect x="20" y="4" width="6" height="14" rx="3" fill="#624B3E"/>
+      <rect x="46" y="4" width="6" height="14" rx="3" fill="#624B3E"/>
+      <!-- Friendly star inside calendar -->
+      <polygon points="36,33 39.5,41.5 48.5,42.2 41.5,48 43.7,57 36,52.2 28.3,57 30.5,48 23.5,42.2 32.5,41.5" fill="#F2B84B" stroke="#C5822B" stroke-width="1.8" stroke-linejoin="round"/>
+    </g>
+  </g>
+
+  <!-- Ground shadows for both students -->
+  <ellipse cx="268" cy="542" rx="76" ry="15" fill="#B59B78" opacity="0.5"/>
+  <ellipse cx="534" cy="542" rx="76" ry="15" fill="#B59B78" opacity="0.5"/>
+
+  <!-- Left Student (Warm coral knit sweater, waving cheerfully) -->
+  <g transform="translate(178, 218)">
+    <!-- Legs -->
+    <rect x="54" y="218" width="26" height="96" rx="10" fill="#4B607B" stroke="#534036" stroke-width="3"/>
+    <rect x="94" y="218" width="26" height="96" rx="10" fill="#3F536C" stroke="#534036" stroke-width="3"/>
+    <!-- Shoes -->
+    <ellipse cx="66" cy="316" rx="22" ry="10" fill="#FFFDF8" stroke="#534036" stroke-width="2.6"/>
+    <ellipse cx="108" cy="316" rx="22" ry="10" fill="#FFFDF8" stroke="#534036" stroke-width="2.6"/>
+    <!-- Torso -->
+    <path d="M40,126 Q86,110 132,126 L140,224 Q88,234 36,224 Z" fill="#E68373" stroke="#534036" stroke-width="3" stroke-linejoin="round"/>
+    <!-- White shirt collar -->
+    <polygon points="72,118 88,136 104,118" fill="#FFFDF8" stroke="#534036" stroke-width="2.2"/>
+    <!-- Left arm resting -->
+    <path d="M44,134 Q20,174 34,218 L52,212 Q42,178 58,148" fill="#E68373" stroke="#534036" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="42" cy="222" r="10" fill="#FAD7BD" stroke="#534036" stroke-width="2.5"/>
+    <!-- Right arm waving hello -->
+    <path d="M126,136 Q164,126 176,84 L160,78 Q150,110 120,118" fill="#E68373" stroke="#534036" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="170" cy="74" r="12" fill="#FAD7BD" stroke="#534036" stroke-width="2.5"/>
+    <!-- Head & bob hair -->
+    <path d="M38,88 Q36,24 88,24 Q140,24 136,92 Q132,114 118,118 L56,118 Q42,114 38,88 Z" fill="#4C3B34" stroke="#3B2E28" stroke-width="2.8"/>
+    <circle cx="88" cy="74" r="36" fill="#FAD7BD" stroke="#534036" stroke-width="3"/>
+    <path d="M52,66 Q66,46 86,52 Q104,42 122,66 Q116,32 88,32 Q58,32 52,66 Z" fill="#4C3B34"/>
+    <!-- Happy smiling expression -->
+    <path d="M72,74 Q76,69 80,74" fill="none" stroke="#4C3B34" stroke-width="2.8" stroke-linecap="round"/>
+    <path d="M96,74 Q100,69 104,74" fill="none" stroke="#4C3B34" stroke-width="2.8" stroke-linecap="round"/>
+    <ellipse cx="67" cy="83" rx="6" ry="3.5" fill="#F29E92" opacity="0.65"/>
+    <ellipse cx="109" cy="83" rx="6" ry="3.5" fill="#F29E92" opacity="0.65"/>
+    <path d="M80,88 Q88,96 96,88" fill="none" stroke="#534036" stroke-width="2.6" stroke-linecap="round"/>
+  </g>
+
+  <!-- Right Student (Teal jacket, polite friendly nod & wave) -->
+  <g transform="translate(446, 214)">
+    <!-- Legs -->
+    <rect x="54" y="222" width="26" height="96" rx="10" fill="#59504A" stroke="#453B34" stroke-width="3"/>
+    <rect x="94" y="222" width="26" height="96" rx="10" fill="#4A423C" stroke="#453B34" stroke-width="3"/>
+    <!-- Shoes -->
+    <ellipse cx="64" cy="320" rx="22" ry="10" fill="#E6BE6C" stroke="#534036" stroke-width="2.6"/>
+    <ellipse cx="106" cy="320" rx="22" ry="10" fill="#E6BE6C" stroke="#534036" stroke-width="2.6"/>
+    <!-- Torso -->
+    <path d="M40,128 Q86,112 132,128 L138,228 Q88,236 36,228 Z" fill="#77ACA1" stroke="#534036" stroke-width="3" stroke-linejoin="round"/>
+    <rect x="74" y="122" width="26" height="104" fill="#FFF8EE" stroke="#534036" stroke-width="2.2"/>
+    <!-- Left arm waving politely -->
+    <path d="M46,140 Q10,128 -2,88 L14,82 Q24,114 54,122" fill="#77ACA1" stroke="#534036" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="4" cy="78" r="12" fill="#FAD7BD" stroke="#534036" stroke-width="2.5"/>
+    <!-- Right arm holding notebook -->
+    <path d="M128,136 Q152,174 134,212 L118,204 Q130,174 114,148" fill="#77ACA1" stroke="#534036" stroke-width="3" stroke-linecap="round"/>
+    <rect x="116" y="192" width="38" height="46" rx="5" transform="rotate(-12 135 215)" fill="#F0C774" stroke="#534036" stroke-width="2.5"/>
+    <circle cx="124" cy="212" r="10" fill="#FAD7BD" stroke="#534036" stroke-width="2.5"/>
+    <!-- Head & Hair -->
+    <circle cx="86" cy="74" r="36" fill="#FAD7BD" stroke="#534036" stroke-width="3"/>
+    <path d="M48,70 Q48,26 88,26 Q128,28 124,72 Q112,50 96,52 Q80,40 64,54 Q54,54 48,70 Z" fill="#463731" stroke="#362A25" stroke-width="2.5"/>
+    <!-- Warm smile -->
+    <circle cx="72" cy="74" r="3.4" fill="#463731"/>
+    <circle cx="98" cy="74" r="3.4" fill="#463731"/>
+    <ellipse cx="64" cy="83" rx="6" ry="3.5" fill="#F29E92" opacity="0.65"/>
+    <ellipse cx="106" cy="83" rx="6" ry="3.5" fill="#F29E92" opacity="0.65"/>
+    <path d="M77,88 Q85,96 93,88" fill="none" stroke="#534036" stroke-width="2.6" stroke-linecap="round"/>
+  </g>
+
+  <!-- Gentle sparkles between them -->
+  <g fill="#F0B85A" opacity="0.85">
+    <path d="M400,206 L404,218 L416,222 L404,226 L400,238 L396,226 L384,222 L396,218 Z"/>
+    <circle cx="378" cy="194" r="4"/>
+    <circle cx="424" cy="242" r="3.5"/>
+  </g>
+</svg>

@@ -1,0 +1,205 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <linearGradient id="bgWall" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FDF6EA"/>
+      <stop offset="100%" stop-color="#F2E2CA"/>
+    </linearGradient>
+    <linearGradient id="floorGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#E7CFAF"/>
+      <stop offset="100%" stop-color="#D7B892"/>
+    </linearGradient>
+    <linearGradient id="sunBeam" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFF7D6" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#FFF7D6" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="windowSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#CFE7EC"/>
+      <stop offset="100%" stop-color="#FAF3DF"/>
+    </linearGradient>
+    <linearGradient id="woodLocker" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#E7C294"/>
+      <stop offset="100%" stop-color="#CFA26E"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Hallway wall & floor -->
+  <rect width="800" height="410" fill="url(#bgWall)"/>
+  <rect y="405" width="800" height="195" fill="url(#floorGrad)"/>
+  <line x1="0" y1="405" x2="800" y2="405" stroke="#8C6E58" stroke-width="2.5"/>
+
+  <!-- Floor tiles perspective lines -->
+  <g stroke="#B89774" stroke-width="1.5" opacity="0.45">
+    <line x1="0" y1="455" x2="800" y2="455"/>
+    <line x1="0" y1="515" x2="800" y2="515"/>
+    <line x1="160" y1="405" x2="90" y2="600"/>
+    <line x1="320" y1="405" x2="290" y2="600"/>
+    <line x1="480" y1="405" x2="510" y2="600"/>
+    <line x1="640" y1="405" x2="710" y2="600"/>
+  </g>
+
+  <!-- Large sunlit school window on right -->
+  <g transform="translate(560, 48)">
+    <rect width="205" height="255" rx="8" fill="url(#windowSky)" stroke="#8B6B54" stroke-width="4"/>
+    <!-- Soft tree foliage outside -->
+    <circle cx="155" cy="185" r="52" fill="#A6C8A0" opacity="0.7"/>
+    <circle cx="115" cy="210" r="42" fill="#8FB88D" opacity="0.65"/>
+    <circle cx="178" cy="140" r="36" fill="#BAD6B1" opacity="0.65"/>
+    <!-- Window muntins -->
+    <line x1="102" y1="0" x2="102" y2="255" stroke="#8B6B54" stroke-width="4"/>
+    <line x1="0" y1="128" x2="205" y2="128" stroke="#8B6B54" stroke-width="4"/>
+    <rect x="-8" y="252" width="221" height="14" rx="4" fill="#E3C39B" stroke="#785B47" stroke-width="2.5"/>
+  </g>
+
+  <!-- Diagonal sunlight rays -->
+  <polygon points="560,48 765,48 480,600 180,600" fill="url(#sunBeam)"/>
+
+  <!-- Wooden Shoe Locker Cabinet (Left-Center) -->
+  <g transform="translate(46, 82)">
+    <rect width="464" height="325" rx="10" fill="url(#woodLocker)" stroke="#6D5342" stroke-width="3.5"/>
+    <!-- Locker cubbies: 4 columns x 3 rows -->
+    <g stroke="#6D5342" stroke-width="2.5">
+      <!-- Row 1 -->
+      <rect x="18" y="18" width="98" height="86" rx="4" fill="#C49A6C"/>
+      <rect x="128" y="18" width="98" height="86" rx="4" fill="#C49A6C"/>
+      <rect x="238" y="18" width="98" height="86" rx="4" fill="#C49A6C"/>
+      <rect x="348" y="18" width="98" height="86" rx="4" fill="#C49A6C"/>
+      <!-- Row 2 -->
+      <rect x="18" y="118" width="98" height="86" rx="4" fill="#C49A6C"/>
+      <rect x="128" y="118" width="98" height="86" rx="4" fill="#C49A6C"/>
+      <rect x="238" y="118" width="98" height="86" rx="4" fill="#C49A6C"/>
+      <rect x="348" y="118" width="98" height="86" rx="4" fill="#C49A6C"/>
+      <!-- Row 3 -->
+      <rect x="18" y="218" width="98" height="86" rx="4" fill="#C49A6C"/>
+      <rect x="128" y="218" width="98" height="86" rx="4" fill="#C49A6C"/>
+      <rect x="238" y="218" width="98" height="86" rx="4" fill="#C49A6C"/>
+      <rect x="348" y="218" width="98" height="86" rx="4" fill="#C49A6C"/>
+    </g>
+
+    <!-- Cute sneakers & indoor shoes stored inside cubbies -->
+    <!-- Cubby 1,1: Coral sneakers -->
+    <g transform="translate(28, 66)">
+      <path d="M4,24 Q10,6 32,12 L48,20 Q56,22 56,28 L2,28 Z" fill="#E57B6E" stroke="#634A3C" stroke-width="2"/>
+      <rect x="2" y="25" width="54" height="6" rx="2" fill="#FFFDF8" stroke="#634A3C" stroke-width="1.8"/>
+      <path d="M30,24 Q36,8 56,14 L70,22 Q77,24 77,28 L28,28 Z" fill="#D96B5E" stroke="#634A3C" stroke-width="2"/>
+      <rect x="28" y="25" width="49" height="6" rx="2" fill="#FFFDF8" stroke="#634A3C" stroke-width="1.8"/>
+    </g>
+    <!-- Cubby 2,1: Navy sneakers -->
+    <g transform="translate(138, 66)">
+      <path d="M6,24 Q14,8 34,13 L50,21 L54,28 L4,28 Z" fill="#5D7FA3" stroke="#534136" stroke-width="2"/>
+      <rect x="4" y="25" width="50" height="6" rx="2" fill="#FAF6EE" stroke="#534136" stroke-width="1.8"/>
+      <path d="M32,24 Q40,10 58,15 L72,22 L75,28 L30,28 Z" fill="#4B6B8E" stroke="#534136" stroke-width="2"/>
+      <rect x="30" y="25" width="45" height="6" rx="2" fill="#FAF6EE" stroke="#534136" stroke-width="1.8"/>
+    </g>
+    <!-- Cubby 3,1: White indoor shoes (silnaehwa) -->
+    <g transform="translate(248, 68)">
+      <path d="M6,22 Q16,10 38,14 L52,20 L54,26 L4,26 Z" fill="#FFFDF9" stroke="#634A3C" stroke-width="2"/>
+      <path d="M18,13 Q26,18 36,14" fill="none" stroke="#85B8AE" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M34,22 Q44,10 64,14 L75,20 L77,26 L32,26 Z" fill="#F6F2EB" stroke="#634A3C" stroke-width="2"/>
+      <path d="M46,13 Q54,18 62,14" fill="none" stroke="#85B8AE" stroke-width="3.5" stroke-linecap="round"/>
+    </g>
+    <!-- Cubby 4,1: Yellow sneakers -->
+    <g transform="translate(358, 66)">
+      <path d="M6,24 Q14,8 34,13 L50,21 L54,28 L4,28 Z" fill="#E8BD65" stroke="#634A3C" stroke-width="2"/>
+      <rect x="4" y="25" width="50" height="6" rx="2" fill="#FFFDF8" stroke="#634A3C" stroke-width="1.8"/>
+      <path d="M32,24 Q40,10 58,15 L72,22 L75,28 L30,28 Z" fill="#DCA94E" stroke="#634A3C" stroke-width="2"/>
+      <rect x="30" y="25" width="45" height="6" rx="2" fill="#FFFDF8" stroke="#634A3C" stroke-width="1.8"/>
+    </g>
+    <!-- Cubby 1,2: Mint sneakers -->
+    <g transform="translate(28, 166)">
+      <path d="M6,24 Q14,8 34,13 L50,21 L54,28 L4,28 Z" fill="#82B6A7" stroke="#534136" stroke-width="2"/>
+      <rect x="4" y="25" width="50" height="6" rx="2" fill="#FFFDF8" stroke="#534136" stroke-width="1.8"/>
+      <path d="M32,24 Q40,10 58,15 L72,22 L75,28 L30,28 Z" fill="#70A495" stroke="#534136" stroke-width="2"/>
+      <rect x="30" y="25" width="45" height="6" rx="2" fill="#FFFDF8" stroke="#534136" stroke-width="1.8"/>
+    </g>
+    <!-- Cubby 3,2: White indoor shoes -->
+    <g transform="translate(248, 168)">
+      <path d="M6,22 Q16,10 38,14 L52,20 L54,26 L4,26 Z" fill="#FFFDF9" stroke="#634A3C" stroke-width="2"/>
+      <path d="M18,13 Q26,18 36,14" fill="none" stroke="#E58B7B" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M34,22 Q44,10 64,14 L75,20 L77,26 L32,26 Z" fill="#F6F2EB" stroke="#634A3C" stroke-width="2"/>
+      <path d="M46,13 Q54,18 62,14" fill="none" stroke="#E58B7B" stroke-width="3.5" stroke-linecap="round"/>
+    </g>
+    <!-- Cubby 2,3: Brown loafers -->
+    <g transform="translate(138, 268)">
+      <path d="M6,22 Q16,9 38,14 L52,21 L54,27 L4,27 Z" fill="#9E7052" stroke="#534136" stroke-width="2"/>
+      <path d="M34,22 Q44,10 64,14 L75,21 L77,27 L32,27 Z" fill="#8B5F44" stroke="#534136" stroke-width="2"/>
+    </g>
+  </g>
+
+  <!-- Potted plant beside locker -->
+  <g transform="translate(525, 322)">
+    <path d="M10,55 L46,55 L41,92 L15,92 Z" fill="#D98B6C" stroke="#6B5142" stroke-width="2.5"/>
+    <ellipse cx="28" cy="55" rx="20" ry="6" fill="#C4785B" stroke="#6B5142" stroke-width="2"/>
+    <path d="M28,53 Q12,26 4,14 Q22,18 28,45 Z" fill="#7DA87B" stroke="#576F56" stroke-width="2"/>
+    <path d="M28,53 Q44,24 54,12 Q36,18 28,45 Z" fill="#8EB98A" stroke="#576F56" stroke-width="2"/>
+    <path d="M28,50 Q28,16 29,2 Q37,20 28,48 Z" fill="#6E9A6C" stroke="#576F56" stroke-width="2"/>
+  </g>
+
+  <!-- Wooden bench in foreground -->
+  <g transform="translate(335, 428)">
+    <rect x="18" y="42" width="14" height="58" rx="3" fill="#B5895D" stroke="#664D3E" stroke-width="2.5"/>
+    <rect x="278" y="42" width="14" height="58" rx="3" fill="#B5895D" stroke="#664D3E" stroke-width="2.5"/>
+    <rect x="0" y="24" width="310" height="22" rx="6" fill="#DFB887" stroke="#664D3E" stroke-width="3"/>
+  </g>
+
+  <!-- High school student sitting on bench putting on white indoor shoes -->
+  <g transform="translate(410, 228)">
+    <!-- Shadow under student & bench -->
+    <ellipse cx="82" cy="306" rx="115" ry="18" fill="#B59572" opacity="0.45"/>
+
+    <!-- Backpack resting on bench next to student -->
+    <g transform="translate(154, 155)">
+      <rect x="0" y="8" width="66" height="78" rx="18" fill="#79A9A0" stroke="#5B463A" stroke-width="3"/>
+      <rect x="12" y="46" width="42" height="28" rx="8" fill="#92BEB5" stroke="#5B463A" stroke-width="2.2"/>
+      <path d="M22,8 Q33,-8 44,8" fill="none" stroke="#5B463A" stroke-width="3.5" stroke-linecap="round"/>
+    </g>
+
+    <!-- Legs & school trousers -->
+    <path d="M52,188 L18,242 L28,284 L58,280 L55,244 L86,214 Z" fill="#4E6582" stroke="#514038" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M84,188 L112,240 L102,286 L132,288 L142,235 L112,188 Z" fill="#435873" stroke="#514038" stroke-width="3" stroke-linejoin="round"/>
+
+    <!-- Left foot already wearing crisp white indoor shoe -->
+    <g transform="translate(8, 278)">
+      <path d="M8,16 Q16,2 42,6 L58,15 Q62,22 52,24 L6,24 Q2,22 8,16 Z" fill="#FFFDF9" stroke="#5B463A" stroke-width="2.5"/>
+      <path d="M20,6 Q30,14 42,7" fill="none" stroke="#6AA6B8" stroke-width="4" stroke-linecap="round"/>
+    </g>
+
+    <!-- Right foot wearing white sock slipping into second indoor shoe -->
+    <path d="M104,274 L126,276 L132,292 Q122,298 106,294 Z" fill="#FFFDF8" stroke="#5B463A" stroke-width="2.2"/>
+    <g transform="translate(114, 282) rotate(12)">
+      <path d="M4,14 Q14,2 38,5 L52,13 Q56,20 46,22 L4,22 Z" fill="#FFFDF9" stroke="#5B463A" stroke-width="2.5"/>
+      <path d="M16,5 Q26,12 36,6" fill="none" stroke="#6AA6B8" stroke-width="4" stroke-linecap="round"/>
+    </g>
+
+    <!-- Torso (cream cardigan over collared shirt) -->
+    <path d="M44,104 Q76,94 114,108 L124,194 Q84,204 42,192 Z" fill="#F7E8CE" stroke="#5B463A" stroke-width="3" stroke-linejoin="round"/>
+    <!-- Tie & collar -->
+    <polygon points="74,104 88,104 81,122" fill="#FFFFFF" stroke="#5B463A" stroke-width="2"/>
+    <path d="M81,116 L76,144 L82,150 L87,144 Z" fill="#D96B5E" stroke="#5B463A" stroke-width="1.8"/>
+
+    <!-- Arms reaching down happily to adjust indoor shoe -->
+    <path d="M52,114 Q36,158 58,204 L76,196 Q62,160 70,124" fill="#F7E8CE" stroke="#5B463A" stroke-width="3" stroke-linecap="round"/>
+    <path d="M108,118 Q128,162 124,226 L108,224 Q112,172 96,132" fill="#F7E8CE" stroke="#5B463A" stroke-width="3" stroke-linecap="round"/>
+    <!-- Hands -->
+    <circle cx="116" cy="232" r="10" fill="#FAD7BD" stroke="#5B463A" stroke-width="2.5"/>
+    <circle cx="67" cy="204" r="9" fill="#FAD7BD" stroke="#5B463A" stroke-width="2.5"/>
+
+    <!-- Head & Hair -->
+    <circle cx="80" cy="64" r="34" fill="#FAD7BD" stroke="#5B463A" stroke-width="3"/>
+    <path d="M44,62 Q44,24 82,24 Q118,26 116,64 Q106,44 92,46 Q78,36 62,48 Q52,48 44,62 Z" fill="#4A3B34" stroke="#3B2E28" stroke-width="2.5"/>
+    <!-- Warm smiling face -->
+    <path d="M66,64 Q70,60 74,64" fill="none" stroke="#4A3B34" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M88,64 Q92,60 96,64" fill="none" stroke="#4A3B34" stroke-width="2.6" stroke-linecap="round"/>
+    <ellipse cx="62" cy="72" rx="5" ry="3" fill="#F29E92" opacity="0.65"/>
+    <ellipse cx="100" cy="72" rx="5" ry="3" fill="#F29E92" opacity="0.65"/>
+    <path d="M74,77 Q81,84 89,77" fill="none" stroke="#5B463A" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+
+  <!-- Pair of outdoor sneakers neatly placed on the floor ready to go into locker -->
+  <g transform="translate(182, 488)">
+    <ellipse cx="52" cy="40" rx="58" ry="12" fill="#B59572" opacity="0.45"/>
+    <path d="M6,28 Q16,6 42,12 L62,22 Q68,26 64,34 L4,34 Z" fill="#E57B6E" stroke="#5B463A" stroke-width="2.5"/>
+    <rect x="4" y="30" width="62" height="7" rx="3" fill="#FFFDF8" stroke="#5B463A" stroke-width="2"/>
+    <path d="M44,32 Q54,10 80,16 L100,26 Q106,30 102,38 L42,38 Z" fill="#D96B5E" stroke="#5B463A" stroke-width="2.5"/>
+    <rect x="42" y="34" width="62" height="7" rx="3" fill="#FFFDF8" stroke="#5B463A" stroke-width="2"/>
+  </g>
+</svg>

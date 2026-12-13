@@ -1,0 +1,410 @@
+import type { Lang, Team } from '../types';
+
+export const LANG_LABELS: Record<Lang, { short: string; native: string }> = {
+  'zh-TW': { short: '繁中', native: '繁體中文' },
+  ko: { short: '한국어', native: '한국어' },
+  en: { short: 'EN', native: 'English' },
+};
+
+export interface UIStrings {
+  appName: string;
+  appSubtitle: string;
+  teamName: Record<Team, string>;
+  teamShort: Record<Team, string>;
+  cultureLabel: Record<Team, string>;
+
+  // Lobby
+  lobbyBadge: string;
+  lobbyTitle: string;
+  lobbyDesc: string;
+  roomCodeLabel: string;
+  roomCodePlaceholder: string;
+  generateCode: string;
+  nicknameLabel: string;
+  nicknamePlaceholder: string;
+  selectTeamLabel: string;
+  teamCapacity: (count: number, max: number) => string;
+  teamFullBadge: string;
+  firstTurnLabel: string;
+  joinRoomBtn: string;
+  joiningBtn: string;
+  roomExistsNote: (tw: number, kr: number) => string;
+  roomNewNote: string;
+  howItWorksTitle: string;
+  howItWorksSteps: [string, string, string];
+  teacherPreviewBtn: string;
+
+  // Top bar & room
+  roomLabel: string;
+  copyLink: string;
+  copied: string;
+  leaveRoom: string;
+  switchTeam: string;
+  onlineRoster: string;
+  connected: string;
+  reconnecting: string;
+  disconnected: string;
+  membersCount: (count: number) => string;
+  noMembersYet: string;
+  youBadge: string;
+  progressLabel: (done: number, total: number) => string;
+  dualLangLabel: string;
+  dualLangOff: string;
+
+  // Selecting phase
+  yourTurnToPresent: string;
+  pickTopicTitle: string;
+  pickTopicDesc: (remaining: number) => string;
+  swapTurnBeforePick: (otherTeam: string) => string;
+  unpresentedSection: string;
+  completedSection: string;
+  completedBadge: string;
+  startThisTopic: string;
+  waitingForSelectionTitle: (team: string) => string;
+  waitingForSelectionDesc: (team: string) => string;
+
+  // Introducing phase
+  presenterModeBadge: string;
+  listenerCannotSeeScript: string;
+  scriptHeading: string;
+  backToTopicsBtn: string;
+  finishIntroBtn: string;
+  listenerIntroBadge: (team: string) => string;
+  listenerIntroHint: string;
+
+  // Q&A phase
+  qaModeBadge: string;
+  qaInstruction: string;
+  toggleScriptPeek: string;
+  hideScriptPeek: string;
+  questionLabel: (num: number) => string;
+  askingNowBadge: string;
+  askedBadge: string;
+  clickToShowOnPartner: string;
+  markAnsweredBtn: string;
+  hideQuestionBtn: string;
+  endTopicAndSwapBtn: (nextTeam: string) => string;
+  endTopicFinishBtn: string;
+  askedProgress: (count: number, total: number) => string;
+
+  // Listener Q&A
+  listenerQaWaitingTitle: string;
+  listenerQaWaitingDesc: (team: string) => string;
+  listenerAnsweredBanner: string;
+  listenerQuestionEyebrow: (num: number) => string;
+  listenerQuestionHint: string;
+
+  // All done
+  allDoneTitle: string;
+  allDoneDesc: string;
+  resetSessionBtn: string;
+
+  // Errors & Toasts
+  errInvalidCode: string;
+  errTeamFull: (team: string) => string;
+  errConnection: string;
+  toastTurnSwapped: (team: string) => string;
+  toastTopicEnded: (nextTeam: string) => string;
+}
+
+export const UI: Record<Lang, UIStrings> = {
+  'zh-TW': {
+    appName: '台韓文化視訊交流指南',
+    appSubtitle: '台灣 1–5 人 × 韓國 1–5 人即時同步聊天小幫手',
+    teamName: { tw: '台灣組', kr: '韓國組' },
+    teamShort: { tw: '台灣', kr: '韓國' },
+    cultureLabel: { tw: '台灣文化', kr: '韓國文化' },
+
+    lobbyBadge: '視訊交流互動指南',
+    lobbyTitle: '用生活文化開啟台韓對話',
+    lobbyDesc:
+      '同組同學輸入相同的房間代碼即可即時同步。輪到介紹時，介紹方看得到講稿與圖片，對方只看得到圖片，接著再透過提問卡一問一答！',
+    roomCodeLabel: '小組房間代碼',
+    roomCodePlaceholder: '例如 GROUP1 或點右側隨機產生',
+    generateCode: '隨機產生',
+    nicknameLabel: '你的名字或暱稱',
+    nicknamePlaceholder: '例如：小明 / 민수 / Alex',
+    selectTeamLabel: '選擇你的組別（每組 1–5 人）',
+    teamCapacity: (count, max) => `目前 ${count} / ${max} 人`,
+    teamFullBadge: '已滿 5 人',
+    firstTurnLabel: '新房間預設先介紹的組別',
+    joinRoomBtn: '進入交流房間',
+    joiningBtn: '連線中...',
+    roomExistsNote: (tw, kr) => `房間已開啟：台灣組 ${tw} 人・韓國組 ${kr} 人`,
+    roomNewNote: '這是一個新房間，進入後可將連結傳給同組與對方同學',
+    howItWorksTitle: '交流三步驟',
+    howItWorksSteps: [
+      '介紹組自由挑選尚未介紹的文化主題，照著講稿分享，對方畫面只會顯示插圖。',
+      '介紹完按下「進入提問」，點選 5 個問題之一，對方螢幕會即時跳出該題目。',
+      '對方回答完按「回答完了」，可續問下一題，或「結束這題」換對方介紹！',
+    ],
+    teacherPreviewBtn: '教師雙視角測試模式',
+
+    roomLabel: '房間',
+    copyLink: '複製邀請連結',
+    copied: '已複製連結！',
+    leaveRoom: '離開房間',
+    switchTeam: '切換組別',
+    onlineRoster: '線上成員',
+    connected: '已即時同步',
+    reconnecting: '重新連線中...',
+    disconnected: '連線中斷',
+    membersCount: (count) => `${count}/5 人`,
+    noMembersYet: '等待同學加入...',
+    youBadge: '你',
+    progressLabel: (done, total) => `已完成 ${done} / ${total} 題`,
+    dualLangLabel: '雙語對照',
+    dualLangOff: '關閉',
+
+    yourTurnToPresent: '輪到你們組介紹囉！',
+    pickTopicTitle: '請挑選一個尚未介紹的主題',
+    pickTopicDesc: (remaining) =>
+      `還有 ${remaining} 個主題尚未介紹，點選任一張卡片即可開始，對方畫面會同步顯示主題插圖。`,
+    swapTurnBeforePick: (otherTeam) => `先讓${otherTeam}介紹`,
+    unpresentedSection: '尚未介紹的主題',
+    completedSection: '已經介紹過的主題',
+    completedBadge: '已介紹',
+    startThisTopic: '選擇此主題',
+    waitingForSelectionTitle: (team) => `正在等待${team}挑選主題…`,
+    waitingForSelectionDesc: (team) =>
+      `這一回合由${team}擔任介紹人。對方選好主題後，你的畫面會自動顯示對應的文化插圖！`,
+
+    presenterModeBadge: '介紹人視角',
+    listenerCannotSeeScript: '對方目前只看得到插圖，看不到這段講稿',
+    scriptHeading: '介紹講稿',
+    backToTopicsBtn: '重選主題',
+    finishIntroBtn: '介紹完畢，進入提問',
+    listenerIntroBadge: (team) => `${team}正在介紹中`,
+    listenerIntroHint: '請看圖並專心聆聽對方的視訊介紹，等等會有互動提問喔！',
+
+    qaModeBadge: '提問互動中',
+    qaInstruction: '點選你想問的問題，對方的螢幕會立刻跳出這道題目。',
+    toggleScriptPeek: '查看講稿',
+    hideScriptPeek: '收起講稿',
+    questionLabel: (num) => `問題 ${num}`,
+    askingNowBadge: '對方螢幕顯示中',
+    askedBadge: '已問過',
+    clickToShowOnPartner: '點此顯示給對方',
+    markAnsweredBtn: '回答完了',
+    hideQuestionBtn: '收回題目',
+    endTopicAndSwapBtn: (nextTeam) => `結束這題，換${nextTeam}介紹`,
+    endTopicFinishBtn: '完成最後一個主題',
+    askedProgress: (count, total) => `已討論 ${count} / ${total} 題`,
+
+    listenerQaWaitingTitle: '介紹完畢！準備回答問題',
+    listenerQaWaitingDesc: (team) => `${team}正在挑選問題，選好後題目會直接跳出來喔。`,
+    listenerAnsweredBanner: '剛剛那題已完成回答！等待下一題或換你們組介紹…',
+    listenerQuestionEyebrow: (num) => `互動提問 #${num}`,
+    listenerQuestionHint: '請直接透過視訊用口語回答對方！',
+
+    allDoneTitle: '太棒了！14 個台韓文化主題全部完成！',
+    allDoneDesc: '謝謝台灣組與韓國組的精彩分享，希望你們透過今天的對話更認識彼此的日常文化！',
+    resetSessionBtn: '重新開始新一輪交流',
+
+    errInvalidCode: '請輸入至少 2 碼的房間代碼（英文或數字）',
+    errTeamFull: (team) => `${team}已滿 5 人，請確認組別或開新房間`,
+    errConnection: '無法連線到同步伺服器，請確認伺服器已啟動',
+    toastTurnSwapped: (team) => `現在換${team}擔任介紹人！`,
+    toastTopicEnded: (nextTeam) => `這題結束囉！現在換${nextTeam}介紹他們的文化。`,
+  },
+
+  ko: {
+    appName: '한-대만 화상 문화 교류 가이드',
+    appSubtitle: '한국 1–5명 × 대만 1–5명 실시간 동기화 대화 도우미',
+    teamName: { tw: '대만 팀', kr: '한국 팀' },
+    teamShort: { tw: '대만', kr: '한국' },
+    cultureLabel: { tw: '대만 문화', kr: '한국 문화' },
+
+    lobbyBadge: '화상 교류 인터랙티브 가이드',
+    lobbyTitle: '일상 문화로 여는 한-대만 대화',
+    lobbyDesc:
+      '같은 조 친구들과 동일한 방 코드를 입력하면 화면이 실시간으로 동기화됩니다. 발표 팀은 대본과 그림을 함께 보고, 듣는 팀은 그림만 본 뒤 질문 카드로 이야기를 나눠요!',
+    roomCodeLabel: '모둠 방 코드',
+    roomCodePlaceholder: '예: GROUP1 또는 랜덤 생성 클릭',
+    generateCode: '랜덤 생성',
+    nicknameLabel: '이름 또는 닉네임',
+    nicknamePlaceholder: '예: 민수 / 小明 / Alex',
+    selectTeamLabel: '소속 팀 선택 (팀당 1–5명)',
+    teamCapacity: (count, max) => `현재 ${count} / ${max}명`,
+    teamFullBadge: '정원 마감 (5명)',
+    firstTurnLabel: '새 방에서 먼저 발표할 팀',
+    joinRoomBtn: '교류 방 입장하기',
+    joiningBtn: '연결 중...',
+    roomExistsNote: (tw, kr) => `열려 있는 방: 대만 팀 ${tw}명 · 한국 팀 ${kr}명`,
+    roomNewNote: '새로운 방입니다. 입장 후 초대 링크를 친구들에게 공유해 주세요.',
+    howItWorksTitle: '교류 진행 3단계',
+    howItWorksSteps: [
+      '발표 팀이 아직 소개하지 않은 문화 주제를 고르면, 상대방 화면에는 그림만 표시됩니다.',
+      '소개가 끝나면 「질문 시작」을 누르고 5개의 질문 중 하나를 선택해 상대방 화면에 띄웁니다.',
+      '상대방이 대답을 마치면 「답변 완료」를 누르고, 다음 질문을 하거나 「주제 마치기」로 차례를 바꿉니다!',
+    ],
+    teacherPreviewBtn: '교사용 양쪽 화면 테스트',
+
+    roomLabel: '방',
+    copyLink: '초대 링크 복사',
+    copied: '링크 복사됨!',
+    leaveRoom: '방 나가기',
+    switchTeam: '팀 변경',
+    onlineRoster: '접속 중인 멤버',
+    connected: '실시간 동기화 중',
+    reconnecting: '다시 연결 중...',
+    disconnected: '연결 끊김',
+    membersCount: (count) => `${count}/5명`,
+    noMembersYet: '친구들의 입장을 기다리는 중...',
+    youBadge: '나',
+    progressLabel: (done, total) => `완료 ${done} / ${total}개`,
+    dualLangLabel: '이중 언어',
+    dualLangOff: '끄기',
+
+    yourTurnToPresent: '우리 팀이 소개할 차례예요!',
+    pickTopicTitle: '아직 소개하지 않은 주제를 선택하세요',
+    pickTopicDesc: (remaining) =>
+      `남은 주제가 ${remaining}개 있어요. 카드를 누르면 상대방 화면에 주제 그림이 자동으로 나타납니다.`,
+    swapTurnBeforePick: (otherTeam) => `${otherTeam} 먼저 발표하기`,
+    unpresentedSection: '아직 소개하지 않은 주제',
+    completedSection: '이미 소개한 주제',
+    completedBadge: '소개 완료',
+    startThisTopic: '이 주제 선택',
+    waitingForSelectionTitle: (team) => `${team}이 주제를 고르고 있어요…`,
+    waitingForSelectionDesc: (team) =>
+      `이번 차례는 ${team}이 소개합니다. 주제를 선택하면 화면에 문화 일러스트가 바로 나타나요!`,
+
+    presenterModeBadge: '발표자 화면',
+    listenerCannotSeeScript: '상대방 화면에는 그림만 보이고 이 대본은 보이지 않아요',
+    scriptHeading: '소개 대본',
+    backToTopicsBtn: '주제 다시 고르기',
+    finishIntroBtn: '소개 완료, 질문으로 이동',
+    listenerIntroBadge: (team) => `${team} 소개 중`,
+    listenerIntroHint: '그림을 보면서 상대방의 이야기를 들어 보세요. 곧 질문이 올라와요!',
+
+    qaModeBadge: '질문 시간',
+    qaInstruction: '물어보고 싶은 질문을 누르면 상대방 화면에 바로 팝업으로 뜹니다.',
+    toggleScriptPeek: '대본 보기',
+    hideScriptPeek: '대본 접기',
+    questionLabel: (num) => `질문 ${num}`,
+    askingNowBadge: '상대방 화면에 표시 중',
+    askedBadge: '질문 완료',
+    clickToShowOnPartner: '눌러서 상대방에게 띄우기',
+    markAnsweredBtn: '답변 완료',
+    hideQuestionBtn: '질문 내리기',
+    endTopicAndSwapBtn: (nextTeam) => `이 주제 끝내기 (${nextTeam} 차례로)`,
+    endTopicFinishBtn: '마지막 주제 완료하기',
+    askedProgress: (count, total) => `${count} / ${total}개 질문 완료`,
+
+    listenerQaWaitingTitle: '소개 끝! 질문을 기다려 주세요',
+    listenerQaWaitingDesc: (team) => `${team}이 질문을 고르고 있어요. 고르면 화면에 바로 나타납니다.`,
+    listenerAnsweredBanner: '방금 질문에 답변 완료! 다음 질문이나 차례 교대를 기다리는 중…',
+    listenerQuestionEyebrow: (num) => `질문 #${num}`,
+    listenerQuestionHint: '화상 통화로 상대방에게 직접 대답해 주세요!',
+
+    allDoneTitle: '멋져요! 14개의 한-대만 문화 주제를 모두 마쳤습니다!',
+    allDoneDesc: '대만 팀과 한국 팀 모두 수고했어요. 오늘의 대화가 서로의 일상을 이해하는 즐거운 시간이 되었길 바라요!',
+    resetSessionBtn: '새로운 라운드 다시 시작',
+
+    errInvalidCode: '2자 이상의 방 코드(영문 또는 숫자)를 입력해 주세요.',
+    errTeamFull: (team) => `${team} 정원(5명)이 모두 찼습니다.`,
+    errConnection: '서버에 연결할 수 없습니다. 서버 실행 상태를 확인해 주세요.',
+    toastTurnSwapped: (team) => `이제 ${team}이 소개할 차례예요!`,
+    toastTopicEnded: (nextTeam) => `주제를 마쳤어요! 이제 ${nextTeam}의 문화를 소개해 주세요.`,
+  },
+
+  en: {
+    appName: 'TW–KR Cultural Exchange Guide',
+    appSubtitle: 'Live synced video-call companion for 1–5 Taiwan & 1–5 Korea students',
+    teamName: { tw: 'Taiwan Team', kr: 'Korea Team' },
+    teamShort: { tw: 'Taiwan', kr: 'Korea' },
+    cultureLabel: { tw: 'Taiwanese Culture', kr: 'Korean Culture' },
+
+    lobbyBadge: 'Video Call Exchange Companion',
+    lobbyTitle: 'Spark Everyday Cultural Conversations',
+    lobbyDesc:
+      'Join the same room code to stay synced in real time. Presenters see the full script while listeners see only the illustration, then chat through interactive question cards!',
+    roomCodeLabel: 'Group Room Code',
+    roomCodePlaceholder: 'e.g. GROUP1 or click Generate',
+    generateCode: 'Generate',
+    nicknameLabel: 'Your Name / Nickname',
+    nicknamePlaceholder: 'e.g. Alex / 小明 / 민수',
+    selectTeamLabel: 'Choose Your Team (1–5 students per team)',
+    teamCapacity: (count, max) => `${count} / ${max} joined`,
+    teamFullBadge: 'Full (5/5)',
+    firstTurnLabel: 'First presenting team (for new room)',
+    joinRoomBtn: 'Enter Exchange Room',
+    joiningBtn: 'Connecting...',
+    roomExistsNote: (tw, kr) => `Active room: Taiwan ${tw} · Korea ${kr}`,
+    roomNewNote: 'New room — share the invite link with teammates and partners once inside.',
+    howItWorksTitle: 'How It Works',
+    howItWorksSteps: [
+      'Presenters pick an unpresented topic and read the script while partners see only the illustration.',
+      'Click "Start Q&A" and tap any of the 5 questions to pop it up on your partners’ screens.',
+      'Click "Answered" once they reply, ask another question, or end the topic to swap turns!',
+    ],
+    teacherPreviewBtn: 'Teacher Split-Screen Test',
+
+    roomLabel: 'Room',
+    copyLink: 'Copy Invite Link',
+    copied: 'Link Copied!',
+    leaveRoom: 'Leave Room',
+    switchTeam: 'Switch Team',
+    onlineRoster: 'Online Members',
+    connected: 'Live Synced',
+    reconnecting: 'Reconnecting...',
+    disconnected: 'Disconnected',
+    membersCount: (count) => `${count}/5`,
+    noMembersYet: 'Waiting for teammates...',
+    youBadge: 'You',
+    progressLabel: (done, total) => `${done} / ${total} Topics Done`,
+    dualLangLabel: 'Subtitles',
+    dualLangOff: 'Off',
+
+    yourTurnToPresent: 'Your Team’s Turn to Present!',
+    pickTopicTitle: 'Choose an Unpresented Topic',
+    pickTopicDesc: (remaining) =>
+      `${remaining} topics left. Pick any card below to reveal its illustration on your partners’ screens.`,
+    swapTurnBeforePick: (otherTeam) => `Let ${otherTeam} go first`,
+    unpresentedSection: 'Available Topics',
+    completedSection: 'Already Presented',
+    completedBadge: 'Done',
+    startThisTopic: 'Select Topic',
+    waitingForSelectionTitle: (team) => `Waiting for ${team} to pick a topic…`,
+    waitingForSelectionDesc: (team) =>
+      `It’s ${team}’s turn to present. As soon as they choose a topic, the illustration will appear here!`,
+
+    presenterModeBadge: 'Presenter View',
+    listenerCannotSeeScript: 'Partners only see the illustration — this script is hidden from them',
+    scriptHeading: 'Presenter Script',
+    backToTopicsBtn: 'Pick Another Topic',
+    finishIntroBtn: 'Finish Intro & Start Q&A',
+    listenerIntroBadge: (team) => `${team} is presenting`,
+    listenerIntroHint: 'Enjoy the illustration and listen to your partners over video call!',
+
+    qaModeBadge: 'Q&A Session',
+    qaInstruction: 'Click a question to pop it up live on your partners’ screens.',
+    toggleScriptPeek: 'Show Script',
+    hideScriptPeek: 'Hide Script',
+    questionLabel: (num) => `Question ${num}`,
+    askingNowBadge: 'Showing on Partner Screen',
+    askedBadge: 'Asked',
+    clickToShowOnPartner: 'Click to show partner',
+    markAnsweredBtn: 'Answered',
+    hideQuestionBtn: 'Hide Question',
+    endTopicAndSwapBtn: (nextTeam) => `End Topic → ${nextTeam}’s Turn`,
+    endTopicFinishBtn: 'Complete Final Topic',
+    askedProgress: (count, total) => `${count} / ${total} Discussed`,
+
+    listenerQaWaitingTitle: 'Intro Finished! Ready for Questions',
+    listenerQaWaitingDesc: (team) => `${team} is picking a question — it will pop up here shortly.`,
+    listenerAnsweredBanner: 'Answer recorded! Waiting for the next question or turn swap…',
+    listenerQuestionEyebrow: (num) => `Question #${num}`,
+    listenerQuestionHint: 'Share your answer out loud on the video call!',
+
+    allDoneTitle: 'Awesome! All 14 Cultural Topics Completed!',
+    allDoneDesc: 'Thank you both for sharing stories about daily life in Taiwan and Korea!',
+    resetSessionBtn: 'Start a Fresh Round',
+
+    errInvalidCode: 'Please enter a room code with at least 2 letters or numbers.',
+    errTeamFull: (team) => `${team} is already full (max 5 students).`,
+    errConnection: 'Cannot connect to sync server. Please make sure the server is running.',
+    toastTurnSwapped: (team) => `It’s now ${team}’s turn to present!`,
+    toastTopicEnded: (nextTeam) => `Topic complete! Now it’s ${nextTeam}’s turn to share.`,
+  },
+};
