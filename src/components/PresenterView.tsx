@@ -46,7 +46,6 @@ export function PresenterView({
   const isTw = topic.culture === 'tw';
   const otherTeam: Team = roomState.presentingTeam === 'tw' ? 'kr' : 'tw';
 
-  // Determine if this is the very last topic overall
   const remainingAfterThis =
     14 -
     (roomState.completedTopicIds.includes(topic.id)
@@ -58,161 +57,159 @@ export function PresenterView({
   ).length;
   const nextPresentingTeam: Team = otherTopicsRemaining > 0 ? otherTeam : roomState.presentingTeam;
 
-  // ===================== PHASE: INTRODUCING =====================
+  // ===================== PHASE: INTRODUCING (One-screen fit) =====================
   if (roomState.phase === 'introducing') {
     return (
-      <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:py-8 animate-fade-in">
-        {/* Top bar inside view */}
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+      <div className="mx-auto flex h-[calc(100dvh-3rem)] max-w-6xl flex-col px-3 py-2.5 sm:px-5 sm:py-3 animate-fade-in">
+        {/* Compact top strip */}
+        <div className="mb-2 flex shrink-0 items-center justify-between gap-2">
           <button
             type="button"
             onClick={onBackToTopics}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#E6DFD6] bg-white px-3.5 py-2 text-xs font-bold text-[#5E5851] transition hover:bg-[#F4EFE8]"
+            className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-[#E6DFD6] bg-white px-2.5 py-1.5 text-xs font-bold text-[#5E5851] transition hover:bg-[#F4EFE8]"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            {t.backToTopicsBtn}
+            <span>{t.backToTopicsBtn}</span>
           </button>
 
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#DCEEE7] bg-[#ECF8F3] px-3.5 py-1.5 text-xs font-semibold text-[#187051]">
-            <EyeOff className="h-3.5 w-3.5" />
-            <span>{t.listenerCannotSeeScript}</span>
+          <div className="inline-flex min-w-0 items-center gap-1.5 rounded-full border border-[#DCEEE7] bg-[#ECF8F3] px-3 py-1 text-[11px] font-semibold text-[#187051]">
+            <EyeOff className="h-3.5 w-3.5 shrink-0" />
+            <span className="truncate">{t.listenerCannotSeeScript}</span>
           </div>
         </div>
 
-        {/* Main 2-column Intro Layout */}
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
-          {/* Left: Illustration preview */}
-          <div className="lg:col-span-5">
-            <div className="overflow-hidden rounded-3xl border border-[#E6DFD6] bg-white p-2.5 shadow-sm">
-              <div className="relative overflow-hidden rounded-2xl bg-[#F5F0E8]">
+        {/* Main area: image + script fit within viewport */}
+        <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 overflow-y-auto md:grid-cols-12 md:items-stretch">
+          {/* Illustration */}
+          <div className="flex flex-col justify-center md:col-span-5">
+            <div className="overflow-hidden rounded-2xl border border-[#E6DFD6] bg-white p-2 shadow-xs">
+              <div className="relative overflow-hidden rounded-xl bg-[#F5F0E8]">
                 <img
                   src={topic.image}
                   alt={topic.title[lang]}
-                  className="aspect-4/3 w-full object-cover"
+                  className="mx-auto max-h-[26dvh] w-full object-contain md:max-h-[60dvh]"
                 />
                 <span
-                  className={`absolute top-3 left-3 rounded-full px-3 py-1 text-xs font-bold text-white shadow-xs ${
+                  className={`absolute top-2 left-2 rounded-full px-2.5 py-0.5 text-[11px] font-bold text-white shadow-xs ${
                     isTw ? 'bg-[#D9533F]' : 'bg-[#2D63A8]'
                   }`}
                 >
-                  {isTw ? '🇹🇼' : '🇰🇷'} {t.cultureLabel[topic.culture]} {topic.number}
+                  {isTw ? '🇹🇼' : '🇰🇷'} {topic.number}
                 </span>
               </div>
             </div>
           </div>
 
-          {/* Right: Full Presenter Script */}
-          <div className="lg:col-span-7">
-            <div className="rounded-3xl border border-[#E6DFD6] bg-white p-6 shadow-sm sm:p-8">
-              <div className="mb-2 flex items-center gap-2">
+          {/* Full Presenter Script */}
+          <div className="flex min-h-0 flex-col md:col-span-7">
+            <div className="flex min-h-0 flex-1 flex-col rounded-2xl border border-[#E6DFD6] bg-white p-4 shadow-xs sm:p-5">
+              <div className="mb-1 flex items-center gap-2">
                 <span
-                  className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                  className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
                     isTw ? 'bg-[#FDF1EE] text-[#C84330]' : 'bg-[#EEF4FC] text-[#245391]'
                   }`}
                 >
                   {t.presenterModeBadge}
                 </span>
-                <span className="text-xs font-semibold text-[#8A8278]">{t.scriptHeading}</span>
+                <span className="text-[11px] font-semibold text-[#8A8278]">{t.scriptHeading}</span>
               </div>
 
-              <h1 className="text-2xl font-bold text-[#22201E] sm:text-3xl">
+              <h1 className="text-lg font-bold text-[#22201E] sm:text-xl">
                 {topic.number}｜{topic.title[lang]}
               </h1>
               {subLang && (
-                <p className="mt-1 text-base font-medium text-[#7A736A]">{topic.title[subLang]}</p>
+                <p className="text-xs font-medium text-[#7A736A]">{topic.title[subLang]}</p>
               )}
 
-              <div className="mt-5 rounded-2xl bg-[#FAF8F5] p-5 sm:p-6">
-                <p className="text-lg leading-9 font-medium text-[#2A2724] sm:text-xl sm:leading-9">
+              <div className="mt-2.5 flex-1 overflow-y-auto rounded-xl bg-[#FAF8F5] p-3.5 sm:p-4">
+                <p className="text-base leading-7 font-medium text-[#2A2724] sm:text-lg sm:leading-8">
                   {topic.script[lang]}
                 </p>
                 {subLang && (
-                  <p className="mt-4 border-t border-[#EAE4DC] pt-4 text-sm leading-7 text-[#6B655E]">
+                  <p className="mt-3 border-t border-[#EAE4DC] pt-3 text-xs leading-6 text-[#6B655E] sm:text-sm">
                     {topic.script[subLang]}
                   </p>
                 )}
               </div>
-
-              {/* Primary CTA: Finish Intro -> Q&A */}
-              <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
-                <button
-                  type="button"
-                  onClick={onStartQa}
-                  className={`inline-flex cursor-pointer items-center justify-center gap-2.5 rounded-2xl px-7 py-4 text-base font-bold text-white shadow-sm transition hover:brightness-105 active:scale-99 ${
-                    isTw ? 'bg-[#D9533F]' : 'bg-[#2D63A8]'
-                  }`}
-                >
-                  <MessageCircleQuestion className="h-5 w-5" />
-                  <span>{t.finishIntroBtn}</span>
-                </button>
-              </div>
             </div>
           </div>
+        </div>
+
+        {/* Sticky Bottom CTA — always visible without scrolling! */}
+        <div className="mt-2.5 shrink-0">
+          <button
+            type="button"
+            onClick={onStartQa}
+            className={`flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl px-6 py-3.5 text-base font-bold text-white shadow-sm transition hover:brightness-105 active:scale-99 ${
+              isTw ? 'bg-[#D9533F]' : 'bg-[#2D63A8]'
+            }`}
+          >
+            <MessageCircleQuestion className="h-5 w-5" />
+            <span>{t.finishIntroBtn}</span>
+          </button>
         </div>
       </div>
     );
   }
 
-  // ===================== PHASE: Q&A =====================
+  // ===================== PHASE: Q&A (All 5 questions + Controls on ONE screen!) =====================
   const activeIdx = roomState.activeQuestionIndex;
   const askedSet = new Set(roomState.askedQuestionIndices);
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 lg:py-8 animate-fade-in">
-      {/* Compact Topic Header */}
-      <div className="mb-6 rounded-3xl border border-[#EAE4DC] bg-white p-4 shadow-xs sm:p-5">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-4">
+    <div className="mx-auto flex h-[calc(100dvh-3rem)] max-w-5xl flex-col px-3 py-2.5 sm:px-5 sm:py-3 animate-fade-in">
+      {/* Compact Single-Row Topic Header */}
+      <div className="mb-2 shrink-0 rounded-2xl border border-[#EAE4DC] bg-white px-3 py-2 shadow-2xs">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-2.5">
             <img
               src={topic.image}
               alt={topic.title[lang]}
-              className="h-16 w-22 shrink-0 rounded-2xl border border-[#EAE4DC] object-cover"
+              className="h-10 w-13 shrink-0 rounded-lg border border-[#EAE4DC] object-cover"
             />
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5">
                 <span
-                  className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                  className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
                     isTw ? 'bg-[#FDF1EE] text-[#C84330]' : 'bg-[#EEF4FC] text-[#245391]'
                   }`}
                 >
                   {t.qaModeBadge}
                 </span>
-                <span className="text-xs font-semibold text-[#1F8A64]">
+                <span className="text-[11px] font-semibold text-[#1F8A64]">
                   {t.askedProgress(askedSet.size, topic.questions.length)}
                 </span>
               </div>
-              <h1 className="mt-1 text-lg font-bold text-[#22201E] sm:text-xl">
+              <h1 className="truncate text-sm font-bold text-[#22201E] sm:text-base">
                 {topic.number}｜{topic.title[lang]}
               </h1>
-              <p className="text-xs text-[#7A736A]">{t.qaInstruction}</p>
             </div>
           </div>
 
           <button
             type="button"
             onClick={() => setShowScriptPeek((v) => !v)}
-            className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 self-start rounded-xl border border-[#E6DFD6] bg-[#FAF8F5] px-3.5 py-2 text-xs font-bold text-[#5E5851] transition hover:bg-white sm:self-center"
+            className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-xl border border-[#E6DFD6] bg-[#FAF8F5] px-2.5 py-1.5 text-[11px] font-bold text-[#5E5851] hover:bg-white"
           >
             {showScriptPeek ? (
               <>
                 <ChevronUp className="h-3.5 w-3.5" />
-                {t.hideScriptPeek}
+                <span>{t.hideScriptPeek}</span>
               </>
             ) : (
               <>
                 <ChevronDown className="h-3.5 w-3.5" />
-                {t.toggleScriptPeek}
+                <span>{t.toggleScriptPeek}</span>
               </>
             )}
           </button>
         </div>
 
-        {/* Optional collapsible script reference */}
         {showScriptPeek && (
-          <div className="mt-4 rounded-2xl bg-[#FAF8F5] p-4 text-sm leading-relaxed text-[#4A4540] animate-fade-in">
+          <div className="mt-2 max-h-28 overflow-y-auto rounded-xl bg-[#FAF8F5] p-2.5 text-xs leading-relaxed text-[#4A4540] animate-fade-in">
             <p>{topic.script[lang]}</p>
             {subLang && (
-              <p className="mt-2 border-t border-[#EAE4DC] pt-2 text-xs text-[#7A736A]">
+              <p className="mt-1.5 border-t border-[#EAE4DC] pt-1.5 text-[11px] text-[#7A736A]">
                 {topic.script[subLang]}
               </p>
             )}
@@ -220,131 +217,131 @@ export function PresenterView({
         )}
       </div>
 
-      {/* 5 Clickable Questions */}
-      <div className="space-y-3">
+      {/* 5 Compact Question Cards — designed to ALL fit in one viewport! */}
+      <div className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto py-0.5">
         {topic.questions.map((q, idx) => {
           const isActive = activeIdx === idx;
           const isAsked = askedSet.has(idx);
 
           return (
-            <div
+            <button
               key={idx}
-              className={`rounded-3xl border-2 transition-all ${
+              type="button"
+              onClick={() => onSelectQuestion(idx)}
+              className={`flex flex-1 cursor-pointer items-center gap-2.5 rounded-2xl border-2 px-3 py-2 text-left transition-all sm:gap-3 sm:px-4 ${
                 isActive
                   ? isTw
-                    ? 'border-[#D9533F] bg-[#FFF8F6] shadow-md'
-                    : 'border-[#2D63A8] bg-[#F5F9FF] shadow-md'
+                    ? 'border-[#D9533F] bg-[#FFF5F3] shadow-xs'
+                    : 'border-[#2D63A8] bg-[#F2F7FF] shadow-xs'
                   : isAsked
-                    ? 'border-[#DCEEE7] bg-[#F9FDFA]'
-                    : 'border-[#EAE4DC] bg-white hover:border-[#CFC6B9] hover:shadow-xs'
+                    ? 'border-[#D4EBDF] bg-[#F6FCF8]'
+                    : 'border-[#EAE4DC] bg-white hover:border-[#CFC6B9]'
               }`}
             >
-              <button
-                type="button"
-                onClick={() => onSelectQuestion(idx)}
-                className="flex w-full cursor-pointer items-start gap-4 p-5 text-left"
+              {/* Number / Status Circle */}
+              <div
+                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold sm:h-7 sm:w-7 ${
+                  isActive
+                    ? isTw
+                      ? 'bg-[#D9533F] text-white'
+                      : 'bg-[#2D63A8] text-white'
+                    : isAsked
+                      ? 'bg-[#1F8A64] text-white'
+                      : 'bg-[#F1ECE4] text-[#5E5851]'
+                }`}
               >
-                {/* Number circle */}
-                <div
-                  className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold transition ${
-                    isActive
-                      ? isTw
-                        ? 'bg-[#D9533F] text-white'
-                        : 'bg-[#2D63A8] text-white'
-                      : isAsked
-                        ? 'bg-[#1F8A64] text-white'
-                        : 'bg-[#F1ECE4] text-[#5E5851]'
+                {isAsked && !isActive ? <Check className="h-3.5 w-3.5" /> : idx + 1}
+              </div>
+
+              {/* Question Text */}
+              <div className="min-w-0 flex-1">
+                <p className="text-[13px] leading-snug font-semibold text-[#22201E] sm:text-[15px]">
+                  {q[lang]}
+                </p>
+                {subLang && (
+                  <p className="mt-0.5 text-[11px] leading-snug text-[#7A736A]">{q[subLang]}</p>
+                )}
+              </div>
+
+              {/* Inline Status Pill */}
+              {isActive && (
+                <span
+                  className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold text-white ${
+                    isTw ? 'bg-[#D9533F]' : 'bg-[#2D63A8]'
                   }`}
                 >
-                  {isAsked && !isActive ? <Check className="h-4 w-4" /> : idx + 1}
-                </div>
-
-                {/* Question text */}
-                <div className="min-w-0 flex-1">
-                  <div className="mb-1 flex flex-wrap items-center gap-2">
-                    <span className="text-xs font-bold text-[#8A8278]">
-                      {t.questionLabel(idx + 1)}
-                    </span>
-
-                    {isActive && (
-                      <span
-                        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold text-white ${
-                          isTw ? 'bg-[#D9533F]' : 'bg-[#2D63A8]'
-                        }`}
-                      >
-                        <Radio className="h-3 w-3 animate-pulse" />
-                        {t.askingNowBadge}
-                      </span>
-                    )}
-
-                    {isAsked && !isActive && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-[#ECF8F3] px-2.5 py-0.5 text-[11px] font-bold text-[#1F8A64]">
-                        <CheckCircle2 className="h-3 w-3" />
-                        {t.askedBadge}
-                      </span>
-                    )}
-
-                    {!isActive && !isAsked && (
-                      <span className="text-[11px] font-medium text-[#A19990]">
-                        · {t.clickToShowOnPartner}
-                      </span>
-                    )}
-                  </div>
-
-                  <p className="text-base leading-relaxed font-semibold text-[#22201E] sm:text-lg">
-                    {q[lang]}
-                  </p>
-                  {subLang && (
-                    <p className="mt-1 text-sm text-[#7A736A]">{q[subLang]}</p>
-                  )}
-                </div>
-              </button>
-
-              {/* Inline Action Bar when this question is currently popped up on Partner's screen */}
-              {isActive && (
-                <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-black/5 px-5 py-3.5 animate-fade-in">
-                  <button
-                    type="button"
-                    onClick={onClearQuestion}
-                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#DFD8CE] bg-white px-4 py-2.5 text-xs font-bold text-[#5E5851] transition hover:bg-[#F5F1EB]"
-                  >
-                    <Undo2 className="h-3.5 w-3.5" />
-                    {t.hideQuestionBtn}
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={onMarkAnswered}
-                    className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#1F8A64] px-6 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-[#197554] active:scale-99"
-                  >
-                    <CheckCircle2 className="h-4 w-4" />
-                    {t.markAnsweredBtn}
-                  </button>
-                </div>
+                  <Radio className="h-3 w-3 animate-pulse" />
+                  <span className="hidden sm:inline">{t.askingNowBadge}</span>
+                </span>
               )}
-            </div>
+              {isAsked && !isActive && (
+                <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-[#ECF8F3] px-2 py-0.5 text-[10px] font-bold text-[#1F8A64]">
+                  <CheckCircle2 className="h-3 w-3" />
+                  <span className="hidden sm:inline">{t.askedBadge}</span>
+                </span>
+              )}
+            </button>
           );
         })}
       </div>
 
-      {/* Bottom Action Bar: End Topic & Swap Turn */}
-      <div className="mt-8 flex flex-col items-center justify-between gap-4 rounded-3xl border border-[#EAE4DC] bg-white p-5 shadow-xs sm:flex-row">
-        <div className="text-sm font-medium text-[#6B655E]">
-          {t.askedProgress(askedSet.size, topic.questions.length)}
-        </div>
+      {/* Sticky Bottom Control Bar — ALWAYS visible on one screen! */}
+      <div className="mt-2 shrink-0 rounded-2xl border border-[#EAE4DC] bg-white p-2 shadow-xs">
+        {activeIdx !== null ? (
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={onClearQuestion}
+              title={t.hideQuestionBtn}
+              className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1 rounded-xl border border-[#DFD8CE] bg-[#FAF8F5] px-3 py-2.5 text-xs font-bold text-[#5E5851] hover:bg-[#F0EAE2]"
+            >
+              <Undo2 className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">{t.hideQuestionBtn}</span>
+            </button>
 
-        <button
-          type="button"
-          onClick={onEndTopic}
-          className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[#22201E] px-6 py-3.5 text-sm font-bold text-white shadow-xs transition hover:bg-[#3A3734] sm:w-auto"
-        >
-          <ArrowRightLeft className="h-4 w-4" />
-          <span>
-            {remainingAfterThis === 0
-              ? t.endTopicFinishBtn
-              : t.endTopicAndSwapBtn(t.teamName[nextPresentingTeam])}
-          </span>
-        </button>
+            <button
+              type="button"
+              onClick={onMarkAnswered}
+              className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#1F8A64] px-4 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-[#197554] active:scale-99"
+            >
+              <CheckCircle2 className="h-4 w-4" />
+              <span>
+                {t.markAnsweredBtn} (#{activeIdx + 1})
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onEndTopic}
+              className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#22201E] px-3.5 py-2.5 text-xs font-bold text-white transition hover:bg-[#3A3734] sm:text-sm"
+            >
+              <ArrowRightLeft className="h-3.5 w-3.5" />
+              <span>
+                {remainingAfterThis === 0
+                  ? t.endTopicFinishBtn
+                  : t.endTopicAndSwapBtn(t.teamName[nextPresentingTeam])}
+              </span>
+            </button>
+          </div>
+        ) : (
+          <div className="flex items-center justify-between gap-2">
+            <span className="hidden pl-2 text-xs font-medium text-[#7A736A] sm:inline">
+              {t.qaInstruction}
+            </span>
+            <button
+              type="button"
+              onClick={onEndTopic}
+              className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#22201E] px-5 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-[#3A3734] sm:w-auto"
+            >
+              <ArrowRightLeft className="h-4 w-4" />
+              <span>
+                {remainingAfterThis === 0
+                  ? t.endTopicFinishBtn
+                  : t.endTopicAndSwapBtn(t.teamName[nextPresentingTeam])}
+              </span>
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );
