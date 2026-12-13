@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Lang, Team } from './types';
 import { UI } from './data/i18n';
 import { getTopicById } from './data/topics';
-import { useRoomSocket } from './hooks/useRoomSocket';
+import { useRoomFirebase } from './hooks/useRoomFirebase';
 import { Lobby } from './components/Lobby';
 import { TopBar } from './components/TopBar';
 import { TopicSelector } from './components/TopicSelector';
@@ -112,7 +112,7 @@ export default function App() {
     joinRoom,
     leaveRoom,
     sendAction,
-  } = useRoomSocket();
+  } = useRoomFirebase();
 
   const t = UI[lang];
   const passCopy = PASSCODE_COPY[lang];
@@ -240,6 +240,9 @@ export default function App() {
     if (errorCode === 'TEAM_FULL') {
       const fullTeam: Team = errorDetail === 'KR_FULL' ? 'kr' : 'tw';
       return t.errTeamFull(t.teamName[fullTeam]);
+    }
+    if (errorCode === 'FIREBASE_NOT_CONFIGURED') {
+      return '尚未填入 Firebase 設定，請先在 src/firebaseConfig.ts 貼上你的 Firebase 設定值。';
     }
     if (errorCode === 'CONNECTION_ERROR') return t.errConnection;
     return errorDetail || t.errConnection;

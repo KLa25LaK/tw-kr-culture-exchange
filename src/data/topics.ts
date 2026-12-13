@@ -6,7 +6,7 @@ export const TOPICS: Topic[] = [
     id: 'kr-01',
     number: '01',
     culture: 'kr',
-    image: '/images/kr-01.jpg',
+    image: './images/kr-01.jpg',
     title: {
       'zh-TW': '便利商店冰塊杯',
       ko: '편의점 얼음컵',
@@ -50,7 +50,7 @@ export const TOPICS: Topic[] = [
     id: 'kr-02',
     number: '02',
     culture: 'kr',
-    image: '/images/kr-02.jpg',
+    image: './images/kr-02.jpg',
     title: {
       'zh-TW': '汗蒸幕',
       ko: '찜질방',
@@ -94,7 +94,7 @@ export const TOPICS: Topic[] = [
     id: 'kr-03',
     number: '03',
     culture: 'kr',
-    image: '/images/kr-03.svg',
+    image: './images/kr-03.svg',
     title: {
       'zh-TW': '到學校換室內鞋',
       ko: '학교에서 실내화 갈아신기',
@@ -138,7 +138,7 @@ export const TOPICS: Topic[] = [
     id: 'kr-04',
     number: '04',
     culture: 'kr',
-    image: '/images/kr-04.svg',
+    image: './images/kr-04.svg',
     title: {
       'zh-TW': '第一次見面會詢問年齡',
       ko: '처음 만났을 때 나이 묻기',
@@ -182,7 +182,7 @@ export const TOPICS: Topic[] = [
     id: 'kr-05',
     number: '05',
     culture: 'kr',
-    image: '/images/kr-05.jpg',
+    image: './images/kr-05.jpg',
     title: {
       'zh-TW': 'MBTI人格類型文化',
       ko: 'MBTI 성격 유형 문화',
@@ -226,7 +226,7 @@ export const TOPICS: Topic[] = [
     id: 'kr-06',
     number: '06',
     culture: 'kr',
-    image: '/images/kr-06.jpg',
+    image: './images/kr-06.jpg',
     title: {
       'zh-TW': '大學入學考試期間暫停飛機起降',
       ko: '수능 날 비행기 이착륙 통제',
@@ -270,7 +270,7 @@ export const TOPICS: Topic[] = [
     id: 'kr-07',
     number: '07',
     culture: 'kr',
-    image: '/images/kr-07.jpg',
+    image: './images/kr-07.jpg',
     title: {
       'zh-TW': '放學後的補習文化',
       ko: '방과 후 학원 문화',
@@ -316,7 +316,7 @@ export const TOPICS: Topic[] = [
     id: 'tw-01',
     number: '01',
     culture: 'tw',
-    image: '/images/tw-01.svg',
+    image: './images/tw-01.svg',
     title: {
       'zh-TW': '什麼事情都能做的便利商店',
       ko: '무엇이든 할 수 있는 편의점',
@@ -360,7 +360,7 @@ export const TOPICS: Topic[] = [
     id: 'tw-02',
     number: '02',
     culture: 'tw',
-    image: '/images/tw-02.jpg',
+    image: './images/tw-02.jpg',
     title: {
       'zh-TW': '種類豐富的早餐店',
       ko: '메뉴가 정말 다양한 아침 식사 가게',
@@ -404,7 +404,7 @@ export const TOPICS: Topic[] = [
     id: 'tw-03',
     number: '03',
     culture: 'tw',
-    image: '/images/tw-03.jpg',
+    image: './images/tw-03.jpg',
     title: {
       'zh-TW': '普遍的機車文化',
       ko: '일상 속의 스쿠터(오토바이) 문화',
@@ -448,7 +448,7 @@ export const TOPICS: Topic[] = [
     id: 'tw-04',
     number: '04',
     culture: 'tw',
-    image: '/images/tw-04.jpg',
+    image: './images/tw-04.jpg',
     title: {
       'zh-TW': '全班一起趴著午睡',
       ko: '반 전체가 책상에 엎드려 자는 낮잠 시간',
@@ -492,7 +492,7 @@ export const TOPICS: Topic[] = [
     id: 'tw-05',
     number: '05',
     culture: 'tw',
-    image: '/images/tw-05.jpg',
+    image: './images/tw-05.jpg',
     title: {
       'zh-TW': '學生自己打掃教室和校園',
       ko: '학생들이 직접 교실과 학교 청소하기',
@@ -536,7 +536,7 @@ export const TOPICS: Topic[] = [
     id: 'tw-06',
     number: '06',
     culture: 'tw',
-    image: '/images/tw-06.jpg',
+    image: './images/tw-06.jpg',
     title: {
       'zh-TW': '突然不用上學的颱風假',
       ko: '갑자기 학교를 쉬는 태풍 휴교일',
@@ -580,7 +580,7 @@ export const TOPICS: Topic[] = [
     id: 'tw-07',
     number: '07',
     culture: 'tw',
-    image: '/images/tw-07.jpg',
+    image: './images/tw-07.jpg',
     title: {
       'zh-TW': '自己選菜的自助餐便當',
       ko: '반찬을 직접 골라 담는 뷔페식 도시락',

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Lang, RoomState, Team } from '../types';
-import type { ConnectionStatus } from '../hooks/useRoomSocket';
+import type { ConnectionStatus } from '../hooks/useRoomFirebase';
 import { LANG_LABELS, UI } from '../data/i18n';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import {

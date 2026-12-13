@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import type { Lang, Team } from '../types';
 import { UI } from '../data/i18n';
+import { fetchRoomPreview, type RoomPreview } from '../hooks/useRoomFirebase';
+import { isFirebaseConfigured } from '../firebaseConfig';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { Sparkles, Users, Shuffle, ArrowRight, AlertCircle, Lock } from 'lucide-react';
 
@@ -18,13 +20,6 @@ interface LobbyProps {
     initialPresentingTeam: Team;
   }) => void;
   onOpenTeacherPreview: () => void;
-}
-
-interface RoomPreview {
-  exists: boolean;
-  code: string;
-  counts: { tw: number; kr: number };
-  maxTeamSize: number;
 }
 
 function generateRoomCode(): string {
@@ -67,14 +62,8 @@ export function Lobby({
     }
     let cancelled = false;
     const timer = window.setTimeout(async () => {
-      try {
-        const res = await fetch(`/api/rooms/${encodeURIComponent(normalizedCode)}`);
-        if (!res.ok) return;
-        const data = (await res.json()) as RoomPreview;
-        if (!cancelled) setPreview(data);
-      } catch {
-        if (!cancelled) setPreview(null);
-      }
+      const data = await fetchRoomPreview(normalizedCode);
+      if (!cancelled) setPreview(data);
     }, 280);
 
     return () => {
@@ -147,21 +136,21 @@ export function Lobby({
           <div className="grid grid-cols-3 gap-3">
             <div className="overflow-hidden rounded-2xl border border-[#EAE4DC] bg-white shadow-xs">
               <img
-                src="/images/kr-01.jpg"
+                src="./images/kr-01.jpg"
                 alt="Korean ice cup"
                 className="aspect-4/3 w-full object-cover"
               />
             </div>
             <div className="overflow-hidden rounded-2xl border border-[#EAE4DC] bg-white shadow-xs">
               <img
-                src="/images/tw-02.jpg"
+                src="./images/tw-02.jpg"
                 alt="Taiwanese breakfast"
                 className="aspect-4/3 w-full object-cover"
               />
             </div>
             <div className="overflow-hidden rounded-2xl border border-[#EAE4DC] bg-white shadow-xs">
               <img
-                src="/images/kr-02.jpg"
+                src="./images/kr-02.jpg"
                 alt="Korean jjimjilbang"
                 className="aspect-4/3 w-full object-cover"
               />
@@ -348,6 +337,16 @@ export function Lobby({
                       🇰🇷 {t.teamName.kr}
                     </button>
                   </div>
+                </div>
+              )}
+
+              {/* Firebase setup warning if config not yet filled */}
+              {!isFirebaseConfigured() && (
+                <div className="flex items-start gap-2 rounded-2xl border border-[#F3D8A8] bg-[#FFF9EC] px-4 py-3 text-xs font-semibold text-[#8C5B12]">
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                  <span>
+                    尚未填入 Firebase 設定（src/firebaseConfig.ts），請先完成 Firebase 即時資料庫設定後再連線。
+                  </span>
                 </div>
               )}
 
