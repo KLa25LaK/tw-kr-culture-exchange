@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { onValue, ref, update } from 'firebase/database';
 import { getFirebaseDb } from '../firebaseConfig';
 import type { Lang } from '../types';
+import { UI } from '../data/i18n';
 import {
   ArrowLeft,
   Columns2,
@@ -10,8 +11,9 @@ import {
   Users,
   CheckCircle2,
   ArrowRight,
-  Lock,
-  X,
+  Sparkles,
+  FlaskConical,
+  ShieldCheck,
 } from 'lucide-react';
 
 interface TeacherPreviewProps {
@@ -19,9 +21,11 @@ interface TeacherPreviewProps {
   onExit: () => void;
 }
 
-const TEST_ROOM_PASSCODE = '2026';
-const TEST_ROOM_DB_KEY = '2026';
+const DEFAULT_TEACHER_ROOM = 'TEACHER_TEST';
+const ROOM_NUMBERS = [1, 2, 3, 4, 5, 6, 7, 8] as const;
 const SLOTS = [1, 2, 3, 4, 5] as const;
+
+type RoomGroup = 'teacher' | 'official' | 'test';
 
 const PREVIEW_TEXT: Record<
   Lang,
@@ -30,6 +34,10 @@ const PREVIEW_TEXT: Record<
     pickerBadge: string;
     pickerTitle: string;
     pickerDesc: string;
+    stepRoomLabel: string;
+    stepAccountLabel: string;
+    teacherRoomTab: string;
+    teacherRoomName: string;
     accountLabel: (n: number) => string;
     accountSub: (n: number) => string;
     inUse: string;
@@ -39,122 +47,116 @@ const PREVIEW_TEXT: Record<
     changeAccountBtn: string;
     resetBtn: string;
     resetDone: string;
-    roomBadge: string;
     twPaneTitle: (n: number) => string;
     twPaneHint: string;
     krPaneTitle: (n: number) => string;
     krPaneHint: string;
     openTab: string;
-    passModalTitle: (n: number) => string;
-    passModalDesc: string;
-    passPlaceholder: string;
-    passWrong: string;
-    passSubmit: string;
-    passCancel: string;
   }
 > = {
   'zh-TW': {
     title: '教師雙視角同步測試頁',
-    pickerBadge: '教師測試專區',
-    pickerTitle: '請選擇一組雙視角測試帳號',
+    pickerBadge: '教師測試專區（已解鎖）',
+    pickerTitle: '自由選擇房間與雙視角測試帳號',
     pickerDesc:
-      '共開放 5 組雙視角測試帳號，點選任一組並輸入測試房間密碼後，即可進入同步測試房間，同時檢視台灣組與韓國組雙方畫面（支援最多 5 對 5 同時連線測試）。',
+      '先選擇要測試的房間（教師專屬測試房、正式 1–8 或測試 1–8），再點任一組雙視角測試帳號即可直接進入，免再輸入密碼。',
+    stepRoomLabel: '1. 選擇要進入的房間',
+    stepAccountLabel: '2. 點選測試帳號直接進入（支援 5 對 5 同步測試）',
+    teacherRoomTab: '教師專屬測試房',
+    teacherRoomName: '教師測試房',
     accountLabel: (n) => `測試帳號 ${n}`,
     accountSub: (n) => `台灣「測試${n}(台)」 × 韓國「테스트${n}(한)」`,
     inUse: '使用中（請選別組）',
     available: '可進入',
-    enterBtn: '輸入密碼進入',
+    enterBtn: '直接進入雙視角',
     backBtn: '返回首頁',
-    changeAccountBtn: '切換測試帳號',
-    resetBtn: '重置測試房進度',
+    changeAccountBtn: '切換房間／帳號',
+    resetBtn: '重置此房進度',
     resetDone: '已重置！',
-    roomBadge: '測試房間',
     twPaneTitle: (n) => `🇹🇼 台灣組畫面（測試${n}）`,
     twPaneHint: '預設繁中，可於右上角自由切換語言',
     krPaneTitle: (n) => `🇰🇷 韓國組畫面（테스트${n}）`,
     krPaneHint: '預設韓文，可於右上角自由切換語言',
     openTab: '獨立分頁',
-    passModalTitle: (n) => `進入「測試帳號 ${n}」`,
-    passModalDesc: '請輸入測試房間密碼以開啟雙視角同步畫面。',
-    passPlaceholder: '請輸入房間密碼',
-    passWrong: '房間密碼錯誤，請重新輸入。',
-    passSubmit: '確認進入',
-    passCancel: '取消',
   },
   ko: {
     title: '교사용 양쪽 화면 동기화 테스트',
-    pickerBadge: '교사 테스트 공간',
-    pickerTitle: '양쪽 화면 테스트 계정을 선택하세요',
+    pickerBadge: '교사 테스트 공간 (잠금 해제됨)',
+    pickerTitle: '방과 양쪽 화면 테스트 계정을 자유롭게 선택하세요',
     pickerDesc:
-      '5개의 양쪽 화면 테스트 계정이 제공됩니다. 계정을 누르고 테스트 방 비밀번호를 입력하면 대만 팀과 한국 팀 화면을 동시에 열어 5대5 실시간 동기화를 테스트할 수 있습니다.',
+      '테스트할 방(교사 전용 방, 정식 1–8, 테스트 1–8)을 고른 뒤 테스트 계정을 누르면 추가 비밀번호 없이 바로 입장합니다.',
+    stepRoomLabel: '1. 입장할 방 선택',
+    stepAccountLabel: '2. 테스트 계정 클릭하여 바로 입장 (최대 5대5 테스트)',
+    teacherRoomTab: '교사 전용 방',
+    teacherRoomName: '교사 테스트 방',
     accountLabel: (n) => `테스트 계정 ${n}`,
     accountSub: (n) => `대만 「測試${n}(台)」 × 한국 「테스트${n}(한)」`,
     inUse: '사용 중 (다른 번호 선택)',
     available: '입장 가능',
-    enterBtn: '비밀번호 입력',
+    enterBtn: '양쪽 화면 열기',
     backBtn: '홈으로',
-    changeAccountBtn: '계정 변경',
-    resetBtn: '테스트 방 초기화',
+    changeAccountBtn: '방/계정 변경',
+    resetBtn: '이 방 초기화',
     resetDone: '초기화됨!',
-    roomBadge: '테스트 방',
     twPaneTitle: (n) => `🇹🇼 대만 팀 화면 (測試${n})`,
     twPaneHint: '기본 번체 중국어 (우측 상단 언어 전환)',
     krPaneTitle: (n) => `🇰🇷 한국 팀 화면 (테스트${n})`,
     krPaneHint: '기본 한국어 (우측 상단 언어 전환)',
     openTab: '새 탭',
-    passModalTitle: (n) => `「테스트 계정 ${n}」 입장`,
-    passModalDesc: '양쪽 화면 테스트를 시작하려면 방 비밀번호를 입력하세요.',
-    passPlaceholder: '방 비밀번호 입력',
-    passWrong: '비밀번호가 일치하지 않습니다.',
-    passSubmit: '확인',
-    passCancel: '취소',
   },
   en: {
     title: 'Teacher Split-Screen Test',
-    pickerBadge: 'Teacher Test Area',
-    pickerTitle: 'Select a Dual-View Test Account',
+    pickerBadge: 'Teacher Test Area (Unlocked)',
+    pickerTitle: 'Choose Any Room & Dual-View Test Account',
     pickerDesc:
-      'Choose any of the 5 dual-view test accounts and enter the test room password to open paired Taiwan & Korea screens for live 5v5 sync testing.',
+      'Pick any room (Teacher Room, Official 1–8, or Test 1–8), then click any test account to jump straight into live dual-view testing.',
+    stepRoomLabel: '1. Choose a Room',
+    stepAccountLabel: '2. Click a Test Account to Enter (up to 5v5 live sync)',
+    teacherRoomTab: 'Teacher Room',
+    teacherRoomName: 'Teacher Room',
     accountLabel: (n) => `Test Account ${n}`,
     accountSub: (n) => `Taiwan "測試${n}(台)" × Korea "테스트${n}(한)"`,
     inUse: 'In Use (Pick Another)',
     available: 'Available',
-    enterBtn: 'Enter Password',
+    enterBtn: 'Open Dual View',
     backBtn: 'Back to Lobby',
-    changeAccountBtn: 'Switch Account',
-    resetBtn: 'Reset Test Room',
+    changeAccountBtn: 'Switch Room / Account',
+    resetBtn: 'Reset This Room',
     resetDone: 'Reset!',
-    roomBadge: 'Test Room',
     twPaneTitle: (n) => `🇹🇼 Taiwan View (測試${n})`,
     twPaneHint: 'Starts in Traditional Chinese',
     krPaneTitle: (n) => `🇰🇷 Korea View (테스트${n})`,
     krPaneHint: 'Starts in Korean',
     openTab: 'New Tab',
-    passModalTitle: (n) => `Enter Test Account ${n}`,
-    passModalDesc: 'Please enter the test room password to open the dual-view screen.',
-    passPlaceholder: 'Enter room password',
-    passWrong: 'Incorrect room password. Please try again.',
-    passSubmit: 'Unlock',
-    passCancel: 'Cancel',
   },
 };
 
 export function TeacherPreview({ lang, onExit }: TeacherPreviewProps) {
   const copy = PREVIEW_TEXT[lang];
+  const t = UI[lang];
+
+  const [roomGroup, setRoomGroup] = useState<RoomGroup>('teacher');
+  const [selectedRoomCode, setSelectedRoomCode] = useState<string>(DEFAULT_TEACHER_ROOM);
   const [selectedSlot, setSelectedSlot] = useState<number | null>(null);
-  const [pendingSlot, setPendingSlot] = useState<number | null>(null);
-  const [roomPassInput, setRoomPassInput] = useState('');
-  const [roomPassError, setRoomPassError] = useState(false);
 
   const [occupiedSlots, setOccupiedSlots] = useState<Set<number>>(new Set());
   const [roomCounts, setRoomCounts] = useState<{ tw: number; kr: number }>({ tw: 0, kr: 0 });
   const [justReset, setJustReset] = useState(false);
 
-  // Watch live presence of the shared test room so teachers see which slots are active
+  const getRoomDisplayName = (code: string): string => {
+    if (code === DEFAULT_TEACHER_ROOM) return copy.teacherRoomName;
+    const officialMatch = /^ROOM([1-8])$/.exec(code);
+    if (officialMatch) return t.officialRoomName(Number(officialMatch[1]));
+    const testMatch = /^TEST([1-8])$/.exec(code);
+    if (testMatch) return t.testRoomName(Number(testMatch[1]));
+    return code;
+  };
+
+  // Watch live presence of the currently selected room
   useEffect(() => {
     const db = getFirebaseDb();
     if (!db) return;
-    const membersRef = ref(db, `rooms/${TEST_ROOM_DB_KEY}/members`);
+    const membersRef = ref(db, `rooms/${selectedRoomCode}/members`);
     const unsub = onValue(membersRef, (snap) => {
       const val = snap.val() as {
         tw?: Record<string, { id: string }>;
@@ -173,14 +175,21 @@ export function TeacherPreview({ lang, onExit }: TeacherPreviewProps) {
       setOccupiedSlots(active);
     });
     return () => unsub();
-  }, []);
+  }, [selectedRoomCode]);
 
-  const handleResetTestRoom = async () => {
+  const handleGroupChange = (nextGroup: RoomGroup) => {
+    setRoomGroup(nextGroup);
+    if (nextGroup === 'teacher') setSelectedRoomCode(DEFAULT_TEACHER_ROOM);
+    else if (nextGroup === 'official') setSelectedRoomCode('ROOM1');
+    else setSelectedRoomCode('TEST1');
+  };
+
+  const handleResetSelectedRoom = async () => {
     const db = getFirebaseDb();
     if (!db) return;
     const now = Date.now();
-    await update(ref(db, `rooms/${TEST_ROOM_DB_KEY}`), {
-      code: TEST_ROOM_DB_KEY,
+    await update(ref(db, `rooms/${selectedRoomCode}`), {
+      code: selectedRoomCode,
       presentingTeam: 'tw',
       phase: 'selecting',
       currentTopicId: null,
@@ -195,36 +204,13 @@ export function TeacherPreview({ lang, onExit }: TeacherPreviewProps) {
     window.setTimeout(() => setJustReset(false), 1800);
   };
 
-  const handleRequestSlot = (slot: number) => {
-    setPendingSlot(slot);
-    setRoomPassInput('');
-    setRoomPassError(false);
-  };
+  const currentRoomLabel = getRoomDisplayName(selectedRoomCode);
 
-  const handleRoomPassSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (pendingSlot === null) return;
-    if (roomPassInput.trim() === TEST_ROOM_PASSCODE) {
-      setSelectedSlot(pendingSlot);
-      setPendingSlot(null);
-      setRoomPassInput('');
-      setRoomPassError(false);
-    } else {
-      setRoomPassError(true);
-    }
-  };
-
-  const closeRoomPassModal = () => {
-    setPendingSlot(null);
-    setRoomPassInput('');
-    setRoomPassError(false);
-  };
-
-  // ===================== STEP 1: 5 DUAL-VIEW TEST ACCOUNTS PICKER =====================
+  // ===================== STEP 1: FREE ROOM + 5 TEST ACCOUNTS PICKER =====================
   if (selectedSlot === null) {
     return (
       <div className="flex min-h-dvh flex-col bg-[#FAF8F5]">
-        <header className="flex flex-wrap items-center justify-between gap-2 border-b border-[#363330] bg-[#22201E] px-4 py-3 text-white sm:px-6">
+        <header className="flex flex-wrap items-center justify-between gap-2 border-b border-[#363330] bg-[#22201E] px-4 py-2.5 text-white sm:px-6">
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -244,13 +230,13 @@ export function TeacherPreview({ lang, onExit }: TeacherPreviewProps) {
             <span className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 px-3 py-1.5 text-xs font-bold">
               <Users className="h-3.5 w-3.5 text-[#F09A6E]" />
               <span>
-                {copy.roomBadge} · 🇹🇼{roomCounts.tw}/5 · 🇰🇷{roomCounts.kr}/5
+                {currentRoomLabel} · 🇹🇼{roomCounts.tw}/5 · 🇰🇷{roomCounts.kr}/5
               </span>
             </span>
 
             <button
               type="button"
-              onClick={handleResetTestRoom}
+              onClick={handleResetSelectedRoom}
               className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#D9533F] px-3 py-1.5 text-xs font-bold text-white transition hover:bg-[#C44532]"
             >
               {justReset ? (
@@ -263,161 +249,174 @@ export function TeacherPreview({ lang, onExit }: TeacherPreviewProps) {
           </div>
         </header>
 
-        <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col justify-center px-4 py-6 sm:px-6">
-          <div className="mb-5 text-center">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E6DFD6] bg-white px-3.5 py-1 text-xs font-bold text-[#22201E] shadow-2xs">
-              <Lock className="h-3 w-3 text-[#D9533F]" />
+        <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center gap-5 px-4 py-5 sm:px-6">
+          <div className="text-center">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#CBEAD9] bg-[#ECF8F3] px-3 py-1 text-xs font-bold text-[#187051]">
+              <ShieldCheck className="h-3.5 w-3.5" />
               {copy.pickerBadge}
             </span>
-            <h1 className="mt-2.5 text-2xl font-bold text-[#22201E] sm:text-3xl">
+            <h1 className="mt-2 text-xl font-bold text-[#22201E] sm:text-2xl">
               {copy.pickerTitle}
             </h1>
-            <p className="mx-auto mt-1.5 max-w-2xl text-xs leading-relaxed text-[#6B655E] sm:text-sm">
+            <p className="mx-auto mt-1 max-w-2xl text-xs leading-relaxed text-[#6B655E] sm:text-sm">
               {copy.pickerDesc}
             </p>
           </div>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {SLOTS.map((slot) => {
-              const isActive = occupiedSlots.has(slot);
-              return (
+          {/* Step 1: Room Selector (Teacher Room / Official 1-8 / Test 1-8) */}
+          <section className="rounded-3xl border border-[#EAE4DC] bg-white p-4 shadow-xs">
+            <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-bold text-[#22201E] sm:text-sm">
+                {copy.stepRoomLabel}
+              </span>
+              <div className="inline-flex rounded-xl bg-[#F3EFE9] p-1">
                 <button
-                  key={slot}
                   type="button"
-                  disabled={isActive}
-                  onClick={() => handleRequestSlot(slot)}
-                  className={`group flex flex-col justify-between rounded-2xl border-2 p-4 text-left shadow-xs transition-all ${
-                    isActive
-                      ? 'cursor-not-allowed border-[#F0E3CE] bg-[#FCF8F2] opacity-70'
-                      : 'cursor-pointer border-[#EAE4DC] bg-white hover:-translate-y-0.5 hover:border-[#22201E] hover:shadow-md'
+                  onClick={() => handleGroupChange('teacher')}
+                  className={`inline-flex cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-bold transition ${
+                    roomGroup === 'teacher'
+                      ? 'bg-[#22201E] text-white'
+                      : 'text-[#6B655E] hover:text-[#22201E]'
                   }`}
                 >
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-[#D9533F] to-[#2D63A8] text-sm font-bold text-white">
-                        {slot}
-                      </span>
-                      <span
-                        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
-                          isActive
-                            ? 'bg-[#FFF3E0] text-[#B86E14]'
-                            : 'bg-[#ECF8F3] text-[#1F8A64]'
-                        }`}
-                      >
-                        <span
-                          className={`h-1.5 w-1.5 rounded-full ${
-                            isActive ? 'bg-[#D98218]' : 'bg-[#1F8A64]'
-                          }`}
-                        />
-                        {isActive ? copy.inUse : copy.available}
-                      </span>
-                    </div>
-
-                    <h2 className="mt-3 text-base font-bold text-[#22201E]">
-                      {copy.accountLabel(slot)}
-                    </h2>
-                    <p className="mt-0.5 text-xs text-[#6B655E]">{copy.accountSub(slot)}</p>
-                  </div>
-
-                  <div className="mt-4 flex items-center justify-between border-t border-[#F3EFE9] pt-2.5 text-xs font-bold">
-                    <span className="inline-flex items-center gap-1 text-[#8A8278]">
-                      <Lock className="h-3 w-3" />
-                      {copy.roomBadge}
-                    </span>
-                    <span className="inline-flex items-center gap-1 text-[#22201E] transition-transform group-hover:translate-x-0.5">
-                      {copy.enterBtn}
-                      <ArrowRight className="h-3.5 w-3.5" />
-                    </span>
-                  </div>
+                  <Columns2 className="h-3 w-3" />
+                  <span>{copy.teacherRoomTab}</span>
                 </button>
-              );
-            })}
-          </div>
-        </main>
-
-        {/* Room Password Modal (requires password 2026 without revealing it!) */}
-        {pendingSlot !== null && (
-          <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-xs animate-fade-in"
-            onClick={closeRoomPassModal}
-          >
-            <div
-              className="w-full max-w-sm rounded-3xl border border-[#EAE4DC] bg-white p-6 shadow-xl animate-pop-in"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="mb-4 flex items-start justify-between gap-3">
-                <div className="flex items-center gap-2.5">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-[#D9533F] to-[#2D63A8] text-white">
-                    <Lock className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <h2 className="text-base font-bold text-[#22201E]">
-                      {copy.passModalTitle(pendingSlot)}
-                    </h2>
-                    <p className="text-xs text-[#7A736A]">{copy.passModalDesc}</p>
-                  </div>
-                </div>
                 <button
                   type="button"
-                  onClick={closeRoomPassModal}
-                  className="cursor-pointer rounded-full p-1 text-[#8A8278] hover:bg-[#F3EFE9] hover:text-[#22201E]"
+                  onClick={() => handleGroupChange('official')}
+                  className={`inline-flex cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-bold transition ${
+                    roomGroup === 'official'
+                      ? 'bg-[#D9533F] text-white'
+                      : 'text-[#6B655E] hover:text-[#22201E]'
+                  }`}
                 >
-                  <X className="h-4 w-4" />
+                  <Sparkles className="h-3 w-3" />
+                  <span>{t.officialRoomsTab}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleGroupChange('test')}
+                  className={`inline-flex cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-bold transition ${
+                    roomGroup === 'test'
+                      ? 'bg-[#1F8A64] text-white'
+                      : 'text-[#6B655E] hover:text-[#22201E]'
+                  }`}
+                >
+                  <FlaskConical className="h-3 w-3" />
+                  <span>{t.testRoomsTab}</span>
                 </button>
               </div>
-
-              <form onSubmit={handleRoomPassSubmit} className="space-y-3.5">
-                <input
-                  type="password"
-                  inputMode="numeric"
-                  autoFocus
-                  maxLength={8}
-                  value={roomPassInput}
-                  onChange={(e) => {
-                    setRoomPassInput(e.target.value);
-                    if (roomPassError) setRoomPassError(false);
-                  }}
-                  placeholder={copy.passPlaceholder}
-                  className="w-full rounded-2xl border border-[#DED6CA] bg-[#FAF8F5] px-4 py-3 text-center font-mono text-xl font-bold tracking-[0.35em] text-[#22201E] outline-none focus:border-[#22201E] focus:bg-white"
-                />
-
-                {roomPassError && (
-                  <p className="text-center text-xs font-semibold text-[#C84330]">
-                    {copy.passWrong}
-                  </p>
-                )}
-
-                <div className="flex items-center justify-end gap-2 pt-1">
-                  <button
-                    type="button"
-                    onClick={closeRoomPassModal}
-                    className="cursor-pointer rounded-xl border border-[#E6DFD6] bg-white px-4 py-2.5 text-xs font-bold text-[#5E5851] hover:bg-[#F5F1EB]"
-                  >
-                    {copy.passCancel}
-                  </button>
-                  <button
-                    type="submit"
-                    className="cursor-pointer rounded-xl bg-[#22201E] px-5 py-2.5 text-xs font-bold text-white transition hover:bg-[#3A3734]"
-                  >
-                    {copy.passSubmit}
-                  </button>
-                </div>
-              </form>
             </div>
-          </div>
-        )}
+
+            {roomGroup !== 'teacher' && (
+              <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-8">
+                {ROOM_NUMBERS.map((num) => {
+                  const code = roomGroup === 'official' ? `ROOM${num}` : `TEST${num}`;
+                  const label =
+                    roomGroup === 'official' ? t.officialRoomName(num) : t.testRoomName(num);
+                  const active = selectedRoomCode === code;
+                  return (
+                    <button
+                      key={code}
+                      type="button"
+                      onClick={() => setSelectedRoomCode(code)}
+                      className={`cursor-pointer rounded-xl border-2 px-2 py-2 text-xs font-bold transition ${
+                        active
+                          ? roomGroup === 'official'
+                            ? 'border-[#D9533F] bg-[#D9533F] text-white'
+                            : 'border-[#1F8A64] bg-[#1F8A64] text-white'
+                          : 'border-[#EAE4DC] bg-[#FAF8F5] text-[#22201E] hover:border-[#CFC6B9] hover:bg-white'
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+
+          {/* Step 2: 5 Direct-Click Dual-View Test Accounts */}
+          <section>
+            <div className="mb-2.5 flex items-center justify-between px-1">
+              <span className="text-xs font-bold text-[#22201E] sm:text-sm">
+                {copy.stepAccountLabel}
+              </span>
+              <span className="text-xs font-semibold text-[#7A736A]">
+                {currentRoomLabel}（🇹🇼{roomCounts.tw}/5 · 🇰🇷{roomCounts.kr}/5）
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+              {SLOTS.map((slot) => {
+                const isActive = occupiedSlots.has(slot);
+                return (
+                  <button
+                    key={slot}
+                    type="button"
+                    disabled={isActive}
+                    onClick={() => setSelectedSlot(slot)}
+                    className={`group flex flex-col justify-between rounded-2xl border-2 p-3.5 text-left shadow-xs transition-all ${
+                      isActive
+                        ? 'cursor-not-allowed border-[#F0E3CE] bg-[#FCF8F2] opacity-70'
+                        : 'cursor-pointer border-[#EAE4DC] bg-white hover:-translate-y-0.5 hover:border-[#22201E] hover:shadow-md'
+                    }`}
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-1.5">
+                        <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-gradient-to-br from-[#D9533F] to-[#2D63A8] text-xs font-bold text-white">
+                          {slot}
+                        </span>
+                        <span
+                          className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                            isActive
+                              ? 'bg-[#FFF3E0] text-[#B86E14]'
+                              : 'bg-[#ECF8F3] text-[#1F8A64]'
+                          }`}
+                        >
+                          <span
+                            className={`h-1.5 w-1.5 rounded-full ${
+                              isActive ? 'bg-[#D98218]' : 'bg-[#1F8A64]'
+                            }`}
+                          />
+                          {isActive ? copy.inUse : copy.available}
+                        </span>
+                      </div>
+
+                      <h2 className="mt-2.5 text-sm font-bold text-[#22201E]">
+                        {copy.accountLabel(slot)}
+                      </h2>
+                      <p className="mt-0.5 text-[11px] leading-snug text-[#6B655E]">
+                        {copy.accountSub(slot)}
+                      </p>
+                    </div>
+
+                    <div className="mt-3 flex items-center justify-between border-t border-[#F3EFE9] pt-2 text-[11px] font-bold">
+                      <span className="truncate text-[#8A8278]">{currentRoomLabel}</span>
+                      <span className="inline-flex shrink-0 items-center gap-0.5 text-[#22201E] transition-transform group-hover:translate-x-0.5">
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        </main>
       </div>
     );
   }
 
   // ===================== STEP 2: LIVE SPLIT-SCREEN DUAL VIEW =====================
   const base = `${window.location.origin}${window.location.pathname}`;
-  const twUrl = `${base}?room=${TEST_ROOM_DB_KEY}&autoTeam=tw&autoLang=zh-TW&autoName=${encodeURIComponent(
+  const hideFlag = selectedRoomCode === DEFAULT_TEACHER_ROOM ? '&hideRoomCode=1' : '';
+  const twUrl = `${base}?room=${selectedRoomCode}&autoTeam=tw&autoLang=zh-TW&autoName=${encodeURIComponent(
     `測試${selectedSlot}(台)`
-  )}&autoId=test_tw_${selectedSlot}&embed=1&hideRoomCode=1`;
-  const krUrl = `${base}?room=${TEST_ROOM_DB_KEY}&autoTeam=kr&autoLang=ko&autoName=${encodeURIComponent(
+  )}&autoId=test_tw_${selectedSlot}&embed=1${hideFlag}`;
+  const krUrl = `${base}?room=${selectedRoomCode}&autoTeam=kr&autoLang=ko&autoName=${encodeURIComponent(
     `테스트${selectedSlot}(한)`
-  )}&autoId=test_kr_${selectedSlot}&embed=1&hideRoomCode=1`;
+  )}&autoId=test_kr_${selectedSlot}&embed=1${hideFlag}`;
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden bg-[#EFEBE4]">
@@ -460,12 +459,12 @@ export function TeacherPreview({ lang, onExit }: TeacherPreviewProps) {
 
         <div className="flex items-center gap-2">
           <span className="rounded-xl bg-white/10 px-2.5 py-1.5 text-xs font-bold text-white/95">
-            {copy.accountLabel(selectedSlot)} · {copy.roomBadge}
+            {copy.accountLabel(selectedSlot)} · {currentRoomLabel}
           </span>
 
           <button
             type="button"
-            onClick={handleResetTestRoom}
+            onClick={handleResetSelectedRoom}
             className="inline-flex cursor-pointer items-center gap-1 rounded-xl bg-[#D9533F] px-3 py-1.5 text-xs font-bold text-white transition hover:bg-[#C44532]"
           >
             {justReset ? (
@@ -502,7 +501,7 @@ export function TeacherPreview({ lang, onExit }: TeacherPreviewProps) {
             </a>
           </div>
           <iframe
-            key={`tw-${selectedSlot}`}
+            key={`tw-${selectedRoomCode}-${selectedSlot}`}
             src={twUrl}
             title={`Taiwan Test ${selectedSlot}`}
             className="h-full w-full flex-1 border-0 bg-[#FAF8F5]"
@@ -531,7 +530,7 @@ export function TeacherPreview({ lang, onExit }: TeacherPreviewProps) {
             </a>
           </div>
           <iframe
-            key={`kr-${selectedSlot}`}
+            key={`kr-${selectedRoomCode}-${selectedSlot}`}
             src={krUrl}
             title={`Korea Test ${selectedSlot}`}
             className="h-full w-full flex-1 border-0 bg-[#FAF8F5]"

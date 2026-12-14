@@ -11,7 +11,7 @@ import { ListenerView } from './components/ListenerView';
 import { TeacherPreview } from './components/TeacherPreview';
 import { AlertCircle, Lock, PartyPopper, RotateCcw, X } from 'lucide-react';
 
-const TEACHER_PASSCODE = '7923';
+const TEACHER_PASSCODE = '2026';
 const TEACHER_UNLOCK_KEY = 'twkr_teacher_unlocked';
 
 const PASSCODE_COPY: Record<
