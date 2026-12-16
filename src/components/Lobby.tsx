@@ -13,6 +13,8 @@ import {
   FlaskConical,
   Sparkles,
   Check,
+  Crown,
+  User,
 } from 'lucide-react';
 
 interface LobbyProps {
@@ -26,6 +28,7 @@ interface LobbyProps {
     roomCode: string;
     name: string;
     team: Team;
+    isLeader?: boolean;
     initialPresentingTeam: Team;
   }) => void;
   onOpenTeacherPreview: () => void;
@@ -70,6 +73,7 @@ export function Lobby({
   // null = Step 1 (choose a room); non-null = Step 2 (inside chosen room, choose country & name)
   const [enteredRoomCode, setEnteredRoomCode] = useState<string | null>(initial.code);
   const [team, setTeam] = useState<Team | null>(null);
+  const [twRole, setTwRole] = useState<'member' | 'leader' | null>(null);
   const [name, setName] = useState<string>(() => localStorage.getItem('twkr_nickname') || '');
   const [countsMap, setCountsMap] = useState<Record<string, { tw: number; kr: number }>>({});
 
@@ -86,12 +90,14 @@ export function Lobby({
   const handlePickRoom = (code: string) => {
     setEnteredRoomCode(code);
     setTeam(null);
+    setTwRole(null);
     if (errorMessage) onClearError();
   };
 
   const handleBackToRooms = () => {
     setEnteredRoomCode(null);
     setTeam(null);
+    setTwRole(null);
     if (errorMessage) onClearError();
   };
 
@@ -111,8 +117,9 @@ export function Lobby({
   const twFull = twCount >= 6;
   const krFull = krCount >= 6;
   const selectedTeamFull = team === 'tw' ? twFull : team === 'kr' ? krFull : false;
+  const roleReady = team === 'kr' || (team === 'tw' && twRole !== null);
   const canJoin = Boolean(
-    enteredRoomCode && team && trimmedName.length > 0 && !selectedTeamFull
+    enteredRoomCode && team && roleReady && trimmedName.length > 0 && !selectedTeamFull
   );
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -123,6 +130,7 @@ export function Lobby({
       roomCode: enteredRoomCode,
       name: trimmedName,
       team,
+      isLeader: team === 'tw' && twRole === 'leader',
       initialPresentingTeam: 'tw',
     });
   };
@@ -131,9 +139,11 @@ export function Lobby({
     ? t.joiningBtn
     : !team
       ? t.needCountryBtn
-      : !trimmedName
-        ? t.needNameBtn
-        : `${t.joinRoomBtn}（${enteredRoomCode ? getRoomDisplayLabel(enteredRoomCode) : ''}）`;
+      : team === 'tw' && !twRole
+        ? t.needRoleBtn
+        : !trimmedName
+          ? t.needNameBtn
+          : `${t.joinRoomBtn}（${enteredRoomCode ? getRoomDisplayLabel(enteredRoomCode) : ''}）`;
 
   return (
     <div className="flex min-h-dvh flex-col bg-[#FAF8F5]">
@@ -306,6 +316,7 @@ export function Lobby({
                         disabled={krFull}
                         onClick={() => {
                           setTeam('kr');
+                          setTwRole(null);
                           if (errorMessage) onClearError();
                         }}
                         className={`relative flex cursor-pointer items-center gap-2.5 rounded-2xl border-2 p-3 text-left transition ${
@@ -332,34 +343,111 @@ export function Lobby({
                     </div>
                   </div>
 
-                  {/* STEP 2 INSIDE ROOM: Name Input (Required) */}
-                  <div>
-                    <div className="mb-1 flex items-center justify-between">
-                      <label className="text-xs font-bold text-[#22201E] sm:text-sm">
-                        {t.step2NameLabel}
-                      </label>
-                      <span className="rounded-full bg-[#FDF1EE] px-2 py-0.5 text-[10px] font-bold text-[#C84330]">
-                        {t.requiredBadge}
-                      </span>
+                  {/* STEP 2 (TAIWAN ONLY): Choose Member vs Leader */}
+                  {team === 'tw' && (
+                    <div className="animate-fade-in">
+                      <div className="mb-1.5 flex items-center justify-between">
+                        <label className="text-xs font-bold text-[#22201E] sm:text-sm">
+                          {t.step2RoleLabel}
+                        </label>
+                        <span className="rounded-full bg-[#FDF1EE] px-2 py-0.5 text-[10px] font-bold text-[#C84330]">
+                          {t.requiredBadge}
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-2 gap-2.5">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setTwRole('member');
+                            if (errorMessage) onClearError();
+                          }}
+                          className={`relative flex cursor-pointer items-center gap-2.5 rounded-2xl border-2 p-2.5 text-left transition ${
+                            twRole === 'member'
+                              ? 'border-[#22201E] bg-[#FAF8F5] shadow-xs'
+                              : 'border-[#EAE4DC] bg-white hover:border-[#CFC6B9]'
+                          }`}
+                        >
+                          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#F1ECE4] text-[#4A4540]">
+                            <User className="h-4 w-4" />
+                          </div>
+                          <div className="min-w-0">
+                            <div className="text-sm font-bold text-[#22201E]">
+                              {t.roleMemberLabel}
+                            </div>
+                            <div className="truncate text-[10px] text-[#7A736A]">
+                              {t.roleMemberHint}
+                            </div>
+                          </div>
+                          {twRole === 'member' && (
+                            <span className="absolute top-2 right-2 flex h-4 w-4 items-center justify-center rounded-full bg-[#22201E] text-white">
+                              <Check className="h-2.5 w-2.5" />
+                            </span>
+                          )}
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setTwRole('leader');
+                            if (errorMessage) onClearError();
+                          }}
+                          className={`relative flex cursor-pointer items-center gap-2.5 rounded-2xl border-2 p-2.5 text-left transition ${
+                            twRole === 'leader'
+                              ? 'border-[#D98218] bg-[#FFFBF0] shadow-xs'
+                              : 'border-[#EAE4DC] bg-white hover:border-[#EED29E]'
+                          }`}
+                        >
+                          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#FFF3D6] text-[#9C650C]">
+                            <Crown className="h-4 w-4" />
+                          </div>
+                          <div className="min-w-0">
+                            <div className="text-sm font-bold text-[#22201E]">
+                              {t.roleLeaderLabel}
+                            </div>
+                            <div className="truncate text-[10px] text-[#7A736A]">
+                              {t.roleLeaderHint}
+                            </div>
+                          </div>
+                          {twRole === 'leader' && (
+                            <span className="absolute top-2 right-2 flex h-4 w-4 items-center justify-center rounded-full bg-[#D98218] text-white">
+                              <Check className="h-2.5 w-2.5" />
+                            </span>
+                          )}
+                        </button>
+                      </div>
                     </div>
-                    <input
-                      type="text"
-                      required
-                      autoFocus
-                      value={name}
-                      onChange={(e) => {
-                        setName(e.target.value);
-                        if (errorMessage) onClearError();
-                      }}
-                      placeholder={t.nicknamePlaceholder}
-                      maxLength={24}
-                      className={`w-full rounded-xl border-2 px-3.5 py-2.5 text-sm font-medium text-[#22201E] transition outline-none ${
-                        trimmedName
-                          ? 'border-[#CFE5D9] bg-white focus:border-[#22201E]'
-                          : 'border-[#DED6CA] bg-[#FAF8F5] focus:border-[#22201E] focus:bg-white'
-                      }`}
-                    />
-                  </div>
+                  )}
+
+                  {/* NAME INPUT (Step 3 for Taiwan, Step 2 for Korea — appears once country is chosen) */}
+                  {team !== null && (
+                    <div className="animate-fade-in">
+                      <div className="mb-1 flex items-center justify-between">
+                        <label className="text-xs font-bold text-[#22201E] sm:text-sm">
+                          {team === 'tw' ? t.step3NameLabel : t.step2NameLabel}
+                        </label>
+                        <span className="rounded-full bg-[#FDF1EE] px-2 py-0.5 text-[10px] font-bold text-[#C84330]">
+                          {t.requiredBadge}
+                        </span>
+                      </div>
+                      <input
+                        type="text"
+                        required
+                        autoFocus
+                        value={name}
+                        onChange={(e) => {
+                          setName(e.target.value);
+                          if (errorMessage) onClearError();
+                        }}
+                        placeholder={t.nicknamePlaceholder}
+                        maxLength={24}
+                        className={`w-full rounded-xl border-2 px-3.5 py-2.5 text-sm font-medium text-[#22201E] transition outline-none ${
+                          trimmedName
+                            ? 'border-[#CFE5D9] bg-white focus:border-[#22201E]'
+                            : 'border-[#DED6CA] bg-[#FAF8F5] focus:border-[#22201E] focus:bg-white'
+                        }`}
+                      />
+                    </div>
+                  )}
 
                   {errorMessage && (
                     <div className="flex items-start gap-2 rounded-xl border border-[#F3C6BF] bg-[#FDF1EE] px-3 py-2 text-xs font-semibold text-[#C84330]">

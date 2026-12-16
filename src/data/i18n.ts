@@ -31,7 +31,14 @@ export interface UIStrings {
   nicknamePlaceholder: string;
   selectTeamLabel: string;
   step1CountryLabel: string;
+  step2RoleLabel: string;
+  roleMemberLabel: string;
+  roleMemberHint: string;
+  roleLeaderLabel: string;
+  roleLeaderHint: string;
+  needRoleBtn: string;
   step2NameLabel: string;
+  step3NameLabel: string;
   step3RoomLabel: string;
   requiredBadge: string;
   needCountryBtn: string;
@@ -179,7 +186,14 @@ export const UI: Record<Lang, UIStrings> = {
     nicknamePlaceholder: '例如：小明 / 민수 / Alex',
     selectTeamLabel: '選擇你的組別（每組 1–6 人）',
     step1CountryLabel: '1. 選擇你的國家（每組 1–6 人）',
+    step2RoleLabel: '2. 選擇你的身分',
+    roleMemberLabel: '組員',
+    roleMemberHint: '一般參與交流與提問',
+    roleLeaderLabel: '組長',
+    roleLeaderHint: '可移出斷線回不來的帳號',
+    needRoleBtn: '請先選擇「組員」或「組長」',
     step2NameLabel: '2. 輸入你的名字',
+    step3NameLabel: '3. 輸入你的名字',
     step3RoomLabel: '3. 選擇要進入的房間（同組點同一間即可）',
     requiredBadge: '必填',
     needCountryBtn: '請先選擇國家（台灣 / 韓國）',
@@ -323,7 +337,14 @@ export const UI: Record<Lang, UIStrings> = {
     nicknamePlaceholder: '예: 민수 / 小明 / Alex',
     selectTeamLabel: '소속 팀 선택 (팀당 1–6명)',
     step1CountryLabel: '1. 국가를 선택하세요 (팀당 1–6명)',
+    step2RoleLabel: '2. 역할 선택',
+    roleMemberLabel: '조원',
+    roleMemberHint: '일반 참여 및 질문',
+    roleLeaderLabel: '조장',
+    roleLeaderHint: '연결 끊긴 계정 정리 가능',
+    needRoleBtn: '먼저 조원 또는 조장을 선택하세요',
     step2NameLabel: '2. 이름을 입력하세요',
+    step3NameLabel: '3. 이름을 입력하세요',
     step3RoomLabel: '3. 입장할 방 선택 (같은 조는 같은 방 클릭)',
     requiredBadge: '필수',
     needCountryBtn: '먼저 국가(대만 / 한국)를 선택하세요',
@@ -467,7 +488,14 @@ export const UI: Record<Lang, UIStrings> = {
     nicknamePlaceholder: 'e.g. Alex / 小明 / 민수',
     selectTeamLabel: 'Choose Your Team (1–6 students per team)',
     step1CountryLabel: '1. Choose Your Country (1–6 per team)',
+    step2RoleLabel: '2. Choose Your Role',
+    roleMemberLabel: 'Member',
+    roleMemberHint: 'Join & ask questions',
+    roleLeaderLabel: 'Leader',
+    roleLeaderHint: 'Can remove disconnected users',
+    needRoleBtn: 'Please choose Member or Leader first',
     step2NameLabel: '2. Enter Your Name',
+    step3NameLabel: '3. Enter Your Name',
     step3RoomLabel: '3. Tap a Room to Join (same room as partners)',
     requiredBadge: 'Required',
     needCountryBtn: 'Please select your country first',

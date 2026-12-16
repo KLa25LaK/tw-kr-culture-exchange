@@ -66,7 +66,7 @@ export function TopBar({
   const [copied, setCopied] = useState(false);
   const [showRoster, setShowRoster] = useState(false);
 
-  const isMyTeamLeader = roomState.leaders[myTeam] === clientId;
+  const isMyTeamLeader = myTeam === 'tw' && roomState.leaders.tw === clientId;
 
   const handleCopyInvite = async () => {
     const url = `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(
@@ -385,7 +385,7 @@ export function TopBar({
                   </span>
                 </button>
 
-                {!isMyTeamLeader && (
+                {myTeam === 'tw' && !isMyTeamLeader && (
                   <button
                     type="button"
                     onClick={onClaimLeader}

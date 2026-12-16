@@ -19,6 +19,7 @@ export interface JoinParams {
   roomCode: string;
   name: string;
   team: Team;
+  isLeader?: boolean;
   initialPresentingTeam: Team;
 }
 
@@ -134,11 +135,9 @@ function sortMembers(members: Member[]): Member[] {
 }
 
 function resolveTeamLeader(members: Member[], storedLeaderId?: string | null): string | null {
-  if (members.length === 0) return null;
-  if (storedLeaderId && members.some((m) => m.id === storedLeaderId)) {
-    return storedLeaderId;
-  }
-  return sortMembers(members)[0].id;
+  if (members.length === 0 || !storedLeaderId) return null;
+  // Never auto-assign the first joiner as leader; only respect explicit leader selection
+  return members.some((m) => m.id === storedLeaderId) ? storedLeaderId : null;
 }
 
 function toRoomState(code: string, raw: RawRoomData | null): RoomState {
@@ -362,10 +361,12 @@ export function useRoomFirebase() {
           targetMap[clientId] = finalMember;
           data.members = { tw: twMap, kr: krMap };
 
-          // Assign leader automatically if team has no active leader
-          const prevLeaders = { tw: data.leaders?.tw ?? null, kr: data.leaders?.kr ?? null };
-          if (!prevLeaders[team] || !targetMap[prevLeaders[team]!]) {
-            prevLeaders[team] = clientId;
+          // Only assign leader when a Taiwan student explicitly chooses Leader (never auto-assign first joiner!)
+          const prevLeaders = { tw: data.leaders?.tw ?? null, kr: null as string | null };
+          if (team === 'tw' && params.isLeader) {
+            prevLeaders.tw = clientId;
+          } else if (prevLeaders.tw === clientId) {
+            prevLeaders.tw = null;
           }
           data.leaders = prevLeaders;
           data.updatedAt = now;
@@ -474,6 +475,9 @@ export function useRoomFirebase() {
         const myMemberRef = ref(db, `rooms/${code}/members/${team}/${clientId}`);
         await onDisconnect(myMemberRef).cancel();
         await remove(myMemberRef);
+        if (team === 'tw' && roomStateRef.current?.leaders.tw === clientId) {
+          await update(ref(db, `rooms/${code}`), { 'leaders/tw': null });
+        }
       } catch {
         // ignore
       }
@@ -547,8 +551,9 @@ export function useRoomFirebase() {
           }
 
           case 'claim_leader': {
+            if (myTeam !== 'tw') return;
             await update(roomRef, {
-              [`leaders/${myTeam}`]: clientId,
+              'leaders/tw': clientId,
               updatedAt: now,
             });
             break;
