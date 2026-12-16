@@ -9,7 +9,6 @@ interface TopicSelectorProps {
   roomState: RoomState;
   myTeam: Team;
   onSelectTopic: (topicId: string) => void;
-  onSwapTurn: () => void;
   onSwitchTeam: () => void;
 }
 
@@ -19,21 +18,16 @@ export function TopicSelector({
   roomState,
   myTeam,
   onSelectTopic,
-  onSwapTurn,
   onSwitchTeam,
 }: TopicSelectorProps) {
   const t = UI[lang];
   const isMyTurn = roomState.presentingTeam === myTeam;
   const presentingTeam = roomState.presentingTeam;
-  const otherTeam: Team = presentingTeam === 'tw' ? 'kr' : 'tw';
 
   const myCultureTopics = getTopicsByCulture(presentingTeam);
   const completedSet = new Set(roomState.completedTopicIds);
   const unpresented = myCultureTopics.filter((topic) => !completedSet.has(topic.id));
   const completed = myCultureTopics.filter((topic) => completedSet.has(topic.id));
-
-  const otherCultureTopics = getTopicsByCulture(otherTeam);
-  const otherHasRemaining = otherCultureTopics.some((topic) => !completedSet.has(topic.id));
 
   const isTw = presentingTeam === 'tw';
 
@@ -112,17 +106,6 @@ export function TopicSelector({
           </div>
           <h1 className="mt-1 text-base font-bold text-[#22201E] sm:text-lg">{t.pickTopicTitle}</h1>
         </div>
-
-        {otherHasRemaining && (
-          <button
-            type="button"
-            onClick={onSwapTurn}
-            className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-xl border border-[#E6DFD6] bg-[#FAF8F5] px-3 py-1.5 text-xs font-bold text-[#5E5851] transition hover:bg-white"
-          >
-            <ArrowLeftRight className="h-3.5 w-3.5" />
-            <span>{t.swapTurnBeforePick(t.teamName[otherTeam])}</span>
-          </button>
-        )}
       </div>
 
       {/* Compact Unpresented Grid (2 cols on mobile, 3-4 cols on desktop so all 7 fit easily!) */}

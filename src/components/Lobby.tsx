@@ -71,7 +71,6 @@ export function Lobby({
   const [enteredRoomCode, setEnteredRoomCode] = useState<string | null>(initial.code);
   const [team, setTeam] = useState<Team | null>(null);
   const [name, setName] = useState<string>(() => localStorage.getItem('twkr_nickname') || '');
-  const [firstTeam, setFirstTeam] = useState<Team>('tw');
   const [countsMap, setCountsMap] = useState<Record<string, { tw: number; kr: number }>>({});
 
   const visibleCodes = category === 'official' ? OFFICIAL_CODES : TEST_CODES;
@@ -109,9 +108,8 @@ export function Lobby({
     : { tw: 0, kr: 0 };
   const twCount = selectedCounts.tw;
   const krCount = selectedCounts.kr;
-  const twFull = twCount >= 5;
-  const krFull = krCount >= 5;
-  const roomHasMembers = twCount + krCount > 0;
+  const twFull = twCount >= 6;
+  const krFull = krCount >= 6;
   const selectedTeamFull = team === 'tw' ? twFull : team === 'kr' ? krFull : false;
   const canJoin = Boolean(
     enteredRoomCode && team && trimmedName.length > 0 && !selectedTeamFull
@@ -125,7 +123,7 @@ export function Lobby({
       roomCode: enteredRoomCode,
       name: trimmedName,
       team,
-      initialPresentingTeam: firstTeam,
+      initialPresentingTeam: 'tw',
     });
   };
 
@@ -219,7 +217,7 @@ export function Lobby({
                       >
                         <span className="text-sm font-bold">{label}</span>
                         <span className="mt-1 text-[11px] font-semibold text-[#6B655E]">
-                          🇹🇼{c.tw}/5 · 🇰🇷{c.kr}/5
+                          🇹🇼{c.tw}/6 · 🇰🇷{c.kr}/6
                         </span>
                       </button>
                     );
@@ -257,7 +255,7 @@ export function Lobby({
                   >
                     <Users className="h-3.5 w-3.5" />
                     <span>
-                      {getRoomDisplayLabel(enteredRoomCode)} · 🇹🇼{twCount}/5 · 🇰🇷{krCount}/5
+                      {getRoomDisplayLabel(enteredRoomCode)} · 🇹🇼{twCount}/6 · 🇰🇷{krCount}/6
                     </span>
                   </span>
                 </div>
@@ -293,7 +291,7 @@ export function Lobby({
                         <div className="min-w-0">
                           <div className="text-sm font-bold text-[#22201E]">{t.teamName.tw}</div>
                           <div className="text-[11px] font-medium text-[#7A736A]">
-                            {twFull ? t.teamFullBadge : t.teamCapacity(twCount, 5)}
+                            {twFull ? t.teamFullBadge : t.teamCapacity(twCount, 6)}
                           </div>
                         </div>
                         {team === 'tw' && (
@@ -322,7 +320,7 @@ export function Lobby({
                         <div className="min-w-0">
                           <div className="text-sm font-bold text-[#22201E]">{t.teamName.kr}</div>
                           <div className="text-[11px] font-medium text-[#7A736A]">
-                            {krFull ? t.teamFullBadge : t.teamCapacity(krCount, 5)}
+                            {krFull ? t.teamFullBadge : t.teamCapacity(krCount, 6)}
                           </div>
                         </div>
                         {team === 'kr' && (
@@ -362,39 +360,6 @@ export function Lobby({
                       }`}
                     />
                   </div>
-
-                  {/* First presenting team (only if room currently has 0 online members) */}
-                  {!roomHasMembers && (
-                    <div className="flex items-center justify-between gap-2 rounded-xl bg-[#FAF8F5] px-3 py-2">
-                      <span className="text-[11px] font-semibold text-[#6B655E]">
-                        {t.firstTurnLabel}
-                      </span>
-                      <div className="flex gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => setFirstTeam('tw')}
-                          className={`cursor-pointer rounded-lg px-2.5 py-1 text-xs font-bold transition ${
-                            firstTeam === 'tw'
-                              ? 'bg-[#D9533F] text-white'
-                              : 'bg-white text-[#5E5851]'
-                          }`}
-                        >
-                          🇹🇼 {t.teamShort.tw}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setFirstTeam('kr')}
-                          className={`cursor-pointer rounded-lg px-2.5 py-1 text-xs font-bold transition ${
-                            firstTeam === 'kr'
-                              ? 'bg-[#2D63A8] text-white'
-                              : 'bg-white text-[#5E5851]'
-                          }`}
-                        >
-                          🇰🇷 {t.teamShort.kr}
-                        </button>
-                      </div>
-                    </div>
-                  )}
 
                   {errorMessage && (
                     <div className="flex items-start gap-2 rounded-xl border border-[#F3C6BF] bg-[#FDF1EE] px-3 py-2 text-xs font-semibold text-[#C84330]">

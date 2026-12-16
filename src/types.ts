@@ -46,6 +46,8 @@ export interface RoomState {
   currentTopicId: string | null;
   completedTopicIds: string[];
   activeQuestionIndex: number | null;
+  activeQuestionOwnerId: string | null;
+  activeQuestionOwnerName: string | null;
   askedQuestionIndices: number[];
   lastAnsweredQuestionIndex: number | null;
   members: {

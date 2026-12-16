@@ -409,7 +409,6 @@ export default function App() {
             roomState={roomState}
             myTeam={myTeam}
             onSelectTopic={(topicId) => sendAction({ type: 'select_topic', topicId })}
-            onSwapTurn={() => sendAction({ type: 'swap_starting_team' })}
             onSwitchTeam={() => sendAction({ type: 'switch_team' })}
           />
         )}
@@ -421,6 +420,7 @@ export default function App() {
               subLang={subLang}
               roomState={roomState}
               topic={currentTopic}
+              clientId={clientId}
               onBackToTopics={() => sendAction({ type: 'back_to_topics' })}
               onStartQa={() => sendAction({ type: 'start_qa' })}
               onSelectQuestion={(questionIndex) =>

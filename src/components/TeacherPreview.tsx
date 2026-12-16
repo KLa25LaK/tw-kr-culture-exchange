@@ -195,6 +195,8 @@ export function TeacherPreview({ lang, onExit }: TeacherPreviewProps) {
       currentTopicId: null,
       completedTopicIds: {},
       activeQuestionIndex: null,
+      activeQuestionOwnerId: null,
+      activeQuestionOwnerName: null,
       askedQuestionIndices: {},
       lastAnsweredQuestionIndex: null,
       updatedAt: now,
@@ -230,7 +232,7 @@ export function TeacherPreview({ lang, onExit }: TeacherPreviewProps) {
             <span className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 px-3 py-1.5 text-xs font-bold">
               <Users className="h-3.5 w-3.5 text-[#F09A6E]" />
               <span>
-                {currentRoomLabel} · 🇹🇼{roomCounts.tw}/5 · 🇰🇷{roomCounts.kr}/5
+                {currentRoomLabel} · 🇹🇼{roomCounts.tw}/6 · 🇰🇷{roomCounts.kr}/6
               </span>
             </span>
 
@@ -344,7 +346,7 @@ export function TeacherPreview({ lang, onExit }: TeacherPreviewProps) {
                 {copy.stepAccountLabel}
               </span>
               <span className="text-xs font-semibold text-[#7A736A]">
-                {currentRoomLabel}（🇹🇼{roomCounts.tw}/5 · 🇰🇷{roomCounts.kr}/5）
+                {currentRoomLabel}（🇹🇼{roomCounts.tw}/6 · 🇰🇷{roomCounts.kr}/6）
               </span>
             </div>
 

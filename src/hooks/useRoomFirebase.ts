@@ -29,7 +29,7 @@ export interface RoomPreview {
   maxTeamSize: number;
 }
 
-const MAX_TEAM_SIZE = 5;
+const MAX_TEAM_SIZE = 6;
 
 const ALL_TOPICS: Record<Team, string[]> = {
   tw: ['tw-01', 'tw-02', 'tw-03', 'tw-04', 'tw-05', 'tw-06', 'tw-07'],
@@ -43,6 +43,8 @@ interface RawRoomData {
   currentTopicId?: string | null;
   completedTopicIds?: Record<string, boolean> | string[];
   activeQuestionIndex?: number | null;
+  activeQuestionOwnerId?: string | null;
+  activeQuestionOwnerName?: string | null;
   askedQuestionIndices?: Record<string, boolean> | (boolean | number | null | undefined)[];
   lastAnsweredQuestionIndex?: number | null;
   members?: {
@@ -115,6 +117,8 @@ function toRoomState(code: string, raw: RawRoomData | null): RoomState {
     completedTopicIds: toStringList(raw?.completedTopicIds),
     activeQuestionIndex:
       typeof raw?.activeQuestionIndex === 'number' ? raw.activeQuestionIndex : null,
+    activeQuestionOwnerId: raw?.activeQuestionOwnerId ?? null,
+    activeQuestionOwnerName: raw?.activeQuestionOwnerName ?? null,
     askedQuestionIndices: toNumberList(raw?.askedQuestionIndices),
     lastAnsweredQuestionIndex:
       typeof raw?.lastAnsweredQuestionIndex === 'number' ? raw.lastAnsweredQuestionIndex : null,
@@ -265,11 +269,13 @@ export function useRoomFirebase() {
             ? { ...current }
             : {
                 code,
-                presentingTeam: params.initialPresentingTeam === 'kr' ? 'kr' : 'tw',
+                presentingTeam: 'tw',
                 phase: 'selecting',
                 currentTopicId: null,
                 completedTopicIds: {},
                 activeQuestionIndex: null,
+                activeQuestionOwnerId: null,
+                activeQuestionOwnerName: null,
                 askedQuestionIndices: {},
                 lastAnsweredQuestionIndex: null,
                 members: { tw: {}, kr: {} },
@@ -460,18 +466,6 @@ export function useRoomFirebase() {
             break;
           }
 
-          case 'swap_starting_team': {
-            if (state.phase !== 'selecting') return;
-            const nextTeam: Team = state.presentingTeam === 'tw' ? 'kr' : 'tw';
-            if (remainingTopicsFor(state.completedTopicIds, nextTeam).length === 0) return;
-            await update(roomRef, {
-              presentingTeam: nextTeam,
-              updatedAt: now,
-              lastEvent: { kind: 'turn_changed', presentingTeam: nextTeam, ts: now },
-            });
-            break;
-          }
-
           case 'select_topic': {
             if (!isPresenter || state.phase !== 'selecting') return;
             const topicId = String(payload.topicId || '');
@@ -481,6 +475,8 @@ export function useRoomFirebase() {
               currentTopicId: topicId,
               phase: 'introducing',
               activeQuestionIndex: null,
+              activeQuestionOwnerId: null,
+              activeQuestionOwnerName: null,
               askedQuestionIndices: {},
               lastAnsweredQuestionIndex: null,
               updatedAt: now,
@@ -495,6 +491,8 @@ export function useRoomFirebase() {
               currentTopicId: null,
               phase: 'selecting',
               activeQuestionIndex: null,
+              activeQuestionOwnerId: null,
+              activeQuestionOwnerName: null,
               askedQuestionIndices: {},
               lastAnsweredQuestionIndex: null,
               updatedAt: now,
@@ -508,6 +506,8 @@ export function useRoomFirebase() {
             await update(roomRef, {
               phase: 'qa',
               activeQuestionIndex: null,
+              activeQuestionOwnerId: null,
+              activeQuestionOwnerName: null,
               lastAnsweredQuestionIndex: null,
               updatedAt: now,
               lastEvent: { kind: 'qa_started', topicId: state.currentTopicId, ts: now },
@@ -519,19 +519,51 @@ export function useRoomFirebase() {
             if (!isPresenter || state.phase !== 'qa') return;
             const idx = Number(payload.questionIndex);
             if (!Number.isInteger(idx) || idx < 0 || idx > 4) return;
-            await update(roomRef, {
-              activeQuestionIndex: idx,
-              lastAnsweredQuestionIndex: null,
-              updatedAt: now,
-              lastEvent: { kind: 'question_selected', questionIndex: idx, ts: now },
+            // Atomically lock question to the student who clicked it; block others until owner clicks "Done"
+            await runTransaction(roomRef, (current: RawRoomData | null) => {
+              if (!current || current.phase !== 'qa') return;
+              const existingIdx =
+                typeof current.activeQuestionIndex === 'number'
+                  ? current.activeQuestionIndex
+                  : null;
+              const ownerId = current.activeQuestionOwnerId ?? null;
+              const teamMembers =
+                current.presentingTeam === 'kr'
+                  ? current.members?.kr || {}
+                  : current.members?.tw || {};
+              const ownerStillOnline = Boolean(ownerId && teamMembers[ownerId]);
+
+              // If a question is currently active and its owner is online, nobody else (or even re-picking before Done) can steal/switch it
+              if (existingIdx !== null && ownerStillOnline) {
+                return;
+              }
+
+              return {
+                ...current,
+                activeQuestionIndex: idx,
+                activeQuestionOwnerId: clientId,
+                activeQuestionOwnerName: activeNameRef.current,
+                lastAnsweredQuestionIndex: null,
+                updatedAt: now,
+                lastEvent: { kind: 'question_selected', questionIndex: idx, ts: now },
+              };
             });
             break;
           }
 
           case 'clear_question': {
-            if (!isPresenter || state.phase !== 'qa') return;
+            if (!isPresenter || state.phase !== 'qa' || state.activeQuestionIndex === null) return;
+            const ownerOnline = Boolean(
+              state.activeQuestionOwnerId &&
+                state.members[state.presentingTeam].some(
+                  (m) => m.id === state.activeQuestionOwnerId
+                )
+            );
+            if (ownerOnline && state.activeQuestionOwnerId !== clientId) return;
             await update(roomRef, {
               activeQuestionIndex: null,
+              activeQuestionOwnerId: null,
+              activeQuestionOwnerName: null,
               updatedAt: now,
               lastEvent: { kind: 'question_cleared', ts: now },
             });
@@ -540,11 +572,20 @@ export function useRoomFirebase() {
 
           case 'mark_answered': {
             if (!isPresenter || state.phase !== 'qa' || state.activeQuestionIndex === null) return;
+            const ownerOnline = Boolean(
+              state.activeQuestionOwnerId &&
+                state.members[state.presentingTeam].some(
+                  (m) => m.id === state.activeQuestionOwnerId
+                )
+            );
+            if (ownerOnline && state.activeQuestionOwnerId !== clientId) return;
             const answeredIdx = state.activeQuestionIndex;
             await update(roomRef, {
               [`askedQuestionIndices/q_${answeredIdx}`]: true,
               lastAnsweredQuestionIndex: answeredIdx,
               activeQuestionIndex: null,
+              activeQuestionOwnerId: null,
+              activeQuestionOwnerName: null,
               updatedAt: now,
               lastEvent: { kind: 'question_answered', questionIndex: answeredIdx, ts: now },
             });
@@ -558,6 +599,16 @@ export function useRoomFirebase() {
               !state.currentTopicId
             ) {
               return;
+            }
+            // Do not let another teammate end the topic while the question owner is still active
+            if (state.phase === 'qa' && state.activeQuestionIndex !== null) {
+              const ownerOnline = Boolean(
+                state.activeQuestionOwnerId &&
+                  state.members[state.presentingTeam].some(
+                    (m) => m.id === state.activeQuestionOwnerId
+                  )
+              );
+              if (ownerOnline && state.activeQuestionOwnerId !== clientId) return;
             }
             const finishedTopicId = state.currentTopicId;
             const nextCompleted = state.completedTopicIds.includes(finishedTopicId)
@@ -584,6 +635,8 @@ export function useRoomFirebase() {
               [`completedTopicIds/${finishedTopicId}`]: true,
               currentTopicId: null,
               activeQuestionIndex: null,
+              activeQuestionOwnerId: null,
+              activeQuestionOwnerName: null,
               askedQuestionIndices: {},
               lastAnsweredQuestionIndex: null,
               presentingTeam: nextPresentingTeam,
@@ -601,13 +654,15 @@ export function useRoomFirebase() {
           }
 
           case 'reset_room': {
-            const nextFirst: Team = payload.presentingTeam === 'kr' ? 'kr' : 'tw';
+            // Always start fresh from Taiwan
             await update(roomRef, {
-              presentingTeam: nextFirst,
+              presentingTeam: 'tw',
               phase: 'selecting',
               currentTopicId: null,
               completedTopicIds: {},
               activeQuestionIndex: null,
+              activeQuestionOwnerId: null,
+              activeQuestionOwnerName: null,
               askedQuestionIndices: {},
               lastAnsweredQuestionIndex: null,
               updatedAt: now,

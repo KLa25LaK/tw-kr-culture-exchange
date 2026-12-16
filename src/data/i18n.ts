@@ -66,6 +66,8 @@ export interface UIStrings {
   resetThisRoomBtn: string;
   resetThisRoomConfirm: string;
   wrongTeamHint: string;
+  lockedByTeammateBanner: (name: string, num: number) => string;
+  askingByBadge: (name: string) => string;
   pushedToPartnerNotice: (num: number) => string;
 
   // Selecting phase
@@ -127,7 +129,7 @@ export interface UIStrings {
 export const UI: Record<Lang, UIStrings> = {
   'zh-TW': {
     appName: '台韓文化視訊交流指南',
-    appSubtitle: '台灣 1–5 人 × 韓國 1–5 人即時同步聊天小幫手',
+    appSubtitle: '台灣 1–6 人 × 韓國 1–6 人即時同步聊天小幫手',
     teamName: { tw: '台灣組', kr: '韓國組' },
     teamShort: { tw: '台灣', kr: '韓國' },
     cultureLabel: { tw: '台灣文化', kr: '韓國文化' },
@@ -144,20 +146,20 @@ export const UI: Record<Lang, UIStrings> = {
     officialRoomName: (n) => `正式 ${n}`,
     testRoomName: (n) => `測試 ${n}`,
     selectRoomLabel: '點選要進入的房間（同組點同一間即可，免密碼）',
-    selectedRoomStatus: (label, tw, kr) => `已選「${label}」：台灣組 ${tw}/5 人・韓國組 ${kr}/5 人`,
+    selectedRoomStatus: (label, tw, kr) => `已選「${label}」：台灣組 ${tw}/6 人・韓國組 ${kr}/6 人`,
     roomCodePlaceholder: '例如 GROUP1 或點右側隨機產生',
     generateCode: '隨機產生',
     nicknameLabel: '你的名字或暱稱',
     nicknamePlaceholder: '例如：小明 / 민수 / Alex',
-    selectTeamLabel: '選擇你的組別（每組 1–5 人）',
-    step1CountryLabel: '1. 選擇你的國家（每組 1–5 人）',
+    selectTeamLabel: '選擇你的組別（每組 1–6 人）',
+    step1CountryLabel: '1. 選擇你的國家（每組 1–6 人）',
     step2NameLabel: '2. 輸入你的名字',
     step3RoomLabel: '3. 選擇要進入的房間（同組點同一間即可）',
     requiredBadge: '必填',
     needCountryBtn: '請先選擇國家（台灣 / 韓國）',
     needNameBtn: '請先輸入你的名字',
     teamCapacity: (count, max) => `目前 ${count} / ${max} 人`,
-    teamFullBadge: '已滿 5 人',
+    teamFullBadge: '已滿 6 人',
     firstTurnLabel: '新房間預設先介紹的組別',
     joinRoomBtn: '進入交流房間',
     joiningBtn: '連線中...',
@@ -180,7 +182,7 @@ export const UI: Record<Lang, UIStrings> = {
     connected: '已即時同步',
     reconnecting: '重新連線中...',
     disconnected: '連線中斷',
-    membersCount: (count) => `${count}/5 人`,
+    membersCount: (count) => `${count}/6 人`,
     noMembersYet: '等待同學加入...',
     youBadge: '你',
     progressLabel: (done, total) => `已完成 ${done} / ${total} 個主題`,
@@ -189,6 +191,9 @@ export const UI: Record<Lang, UIStrings> = {
     resetThisRoomBtn: '重置本房進度',
     resetThisRoomConfirm: '確定要清空這個房間目前的進度，重新從 0 / 14 個主題開始嗎？',
     wrongTeamHint: '選錯組別了嗎？',
+    lockedByTeammateBanner: (name, num) =>
+      `「${name}」正在提問問題 ${num}，等他按下「這一問答完了」後才能選下一題`,
+    askingByBadge: (name) => `${name} 提問中`,
     pushedToPartnerNotice: (num) => `問題 ${num} 已顯示在對方螢幕，答完請按下方按鈕（不需全問完）`,
 
     yourTurnToPresent: '輪到你們組介紹囉！',
@@ -237,7 +242,7 @@ export const UI: Record<Lang, UIStrings> = {
     resetSessionBtn: '重新開始新一輪交流',
 
     errInvalidCode: '請輸入至少 2 碼的房間代碼（英文或數字）',
-    errTeamFull: (team) => `${team}已滿 5 人，請確認組別或開新房間`,
+    errTeamFull: (team) => `${team}已滿 6 人，請確認組別或選其他房間`,
     errConnection: '無法連線到同步伺服器，請確認伺服器已啟動',
     toastTurnSwapped: (team) => `現在換${team}擔任介紹人！`,
     toastTopicEnded: (nextTeam) => `這題結束囉！現在換${nextTeam}介紹他們的文化。`,
@@ -245,7 +250,7 @@ export const UI: Record<Lang, UIStrings> = {
 
   ko: {
     appName: '한-대만 화상 문화 교류 가이드',
-    appSubtitle: '한국 1–5명 × 대만 1–5명 실시간 동기화 대화 도우미',
+    appSubtitle: '한국 1–6명 × 대만 1–6명 실시간 동기화 대화 도우미',
     teamName: { tw: '대만 팀', kr: '한국 팀' },
     teamShort: { tw: '대만', kr: '한국' },
     cultureLabel: { tw: '대만 문화', kr: '한국 문화' },
@@ -262,20 +267,20 @@ export const UI: Record<Lang, UIStrings> = {
     officialRoomName: (n) => `정식 ${n}`,
     testRoomName: (n) => `테스트 ${n}`,
     selectRoomLabel: '입장할 방을 선택하세요 (같은 조끼리 같은 방 클릭)',
-    selectedRoomStatus: (label, tw, kr) => `「${label}」 선택됨: 대만 팀 ${tw}/5명 · 한국 팀 ${kr}/5명`,
+    selectedRoomStatus: (label, tw, kr) => `「${label}」 선택됨: 대만 팀 ${tw}/6명 · 한국 팀 ${kr}/6명`,
     roomCodePlaceholder: '예: GROUP1 또는 랜덤 생성 클릭',
     generateCode: '랜덤 생성',
     nicknameLabel: '이름 또는 닉네임',
     nicknamePlaceholder: '예: 민수 / 小明 / Alex',
-    selectTeamLabel: '소속 팀 선택 (팀당 1–5명)',
-    step1CountryLabel: '1. 국가를 선택하세요 (팀당 1–5명)',
+    selectTeamLabel: '소속 팀 선택 (팀당 1–6명)',
+    step1CountryLabel: '1. 국가를 선택하세요 (팀당 1–6명)',
     step2NameLabel: '2. 이름을 입력하세요',
     step3RoomLabel: '3. 입장할 방 선택 (같은 조는 같은 방 클릭)',
     requiredBadge: '필수',
     needCountryBtn: '먼저 국가(대만 / 한국)를 선택하세요',
     needNameBtn: '이름을 입력해 주세요',
     teamCapacity: (count, max) => `현재 ${count} / ${max}명`,
-    teamFullBadge: '정원 마감 (5명)',
+    teamFullBadge: '정원 마감 (6명)',
     firstTurnLabel: '새 방에서 먼저 발표할 팀',
     joinRoomBtn: '교류 방 입장하기',
     joiningBtn: '연결 중...',
@@ -298,7 +303,7 @@ export const UI: Record<Lang, UIStrings> = {
     connected: '실시간 동기화 중',
     reconnecting: '다시 연결 중...',
     disconnected: '연결 끊김',
-    membersCount: (count) => `${count}/5명`,
+    membersCount: (count) => `${count}/6명`,
     noMembersYet: '친구들의 입장을 기다리는 중...',
     youBadge: '나',
     progressLabel: (done, total) => `완료 ${done} / ${total}개 주제`,
@@ -307,6 +312,9 @@ export const UI: Record<Lang, UIStrings> = {
     resetThisRoomBtn: '이 방 진행 초기화',
     resetThisRoomConfirm: '이 방의 진행 기록을 초기화하고 0 / 14개 주제부터 다시 시작할까요?',
     wrongTeamHint: '팀을 잘못 선택했나요?',
+    lockedByTeammateBanner: (name, num) =>
+      `「${name}」님이 질문 ${num}을 진행 중입니다. 「이 질문 답변 완료」를 누른 뒤 다음 질문을 고를 수 있어요.`,
+    askingByBadge: (name) => `${name} 질문 중`,
     pushedToPartnerNotice: (num) => `질문 ${num}이 상대방 화면에 표시 중이에요 (다 묻지 않아도 언제든 주제 종료 가능)`,
 
     yourTurnToPresent: '우리 팀이 소개할 차례예요!',
@@ -355,7 +363,7 @@ export const UI: Record<Lang, UIStrings> = {
     resetSessionBtn: '새로운 라운드 다시 시작',
 
     errInvalidCode: '2자 이상의 방 코드(영문 또는 숫자)를 입력해 주세요.',
-    errTeamFull: (team) => `${team} 정원(5명)이 모두 찼습니다.`,
+    errTeamFull: (team) => `${team} 정원(6명)이 모두 찼습니다.`,
     errConnection: '서버에 연결할 수 없습니다. 서버 실행 상태를 확인해 주세요.',
     toastTurnSwapped: (team) => `이제 ${team}이 소개할 차례예요!`,
     toastTopicEnded: (nextTeam) => `주제를 마쳤어요! 이제 ${nextTeam}의 문화를 소개해 주세요.`,
@@ -363,7 +371,7 @@ export const UI: Record<Lang, UIStrings> = {
 
   en: {
     appName: 'TW–KR Cultural Exchange Guide',
-    appSubtitle: 'Live synced video-call companion for 1–5 Taiwan & 1–5 Korea students',
+    appSubtitle: 'Live synced video-call companion for 1–6 Taiwan & 1–6 Korea students',
     teamName: { tw: 'Taiwan Team', kr: 'Korea Team' },
     teamShort: { tw: 'Taiwan', kr: 'Korea' },
     cultureLabel: { tw: 'Taiwanese Culture', kr: 'Korean Culture' },
@@ -380,20 +388,20 @@ export const UI: Record<Lang, UIStrings> = {
     officialRoomName: (n) => `Room ${n}`,
     testRoomName: (n) => `Test ${n}`,
     selectRoomLabel: 'Tap a room to join (same room as your partners, no password)',
-    selectedRoomStatus: (label, tw, kr) => `${label} selected: Taiwan ${tw}/5 · Korea ${kr}/5`,
+    selectedRoomStatus: (label, tw, kr) => `${label} selected: Taiwan ${tw}/6 · Korea ${kr}/6`,
     roomCodePlaceholder: 'e.g. GROUP1 or click Generate',
     generateCode: 'Generate',
     nicknameLabel: 'Your Name / Nickname',
     nicknamePlaceholder: 'e.g. Alex / 小明 / 민수',
-    selectTeamLabel: 'Choose Your Team (1–5 students per team)',
-    step1CountryLabel: '1. Choose Your Country (1–5 per team)',
+    selectTeamLabel: 'Choose Your Team (1–6 students per team)',
+    step1CountryLabel: '1. Choose Your Country (1–6 per team)',
     step2NameLabel: '2. Enter Your Name',
     step3RoomLabel: '3. Tap a Room to Join (same room as partners)',
     requiredBadge: 'Required',
     needCountryBtn: 'Please select your country first',
     needNameBtn: 'Please enter your name first',
     teamCapacity: (count, max) => `${count} / ${max} joined`,
-    teamFullBadge: 'Full (5/5)',
+    teamFullBadge: 'Full (6/6)',
     firstTurnLabel: 'First presenting team (for new room)',
     joinRoomBtn: 'Enter Exchange Room',
     joiningBtn: 'Connecting...',
@@ -416,7 +424,7 @@ export const UI: Record<Lang, UIStrings> = {
     connected: 'Live Synced',
     reconnecting: 'Reconnecting...',
     disconnected: 'Disconnected',
-    membersCount: (count) => `${count}/5`,
+    membersCount: (count) => `${count}/6`,
     noMembersYet: 'Waiting for teammates...',
     youBadge: 'You',
     progressLabel: (done, total) => `${done} / ${total} Topics`,
@@ -425,6 +433,9 @@ export const UI: Record<Lang, UIStrings> = {
     resetThisRoomBtn: 'Reset Room Progress',
     resetThisRoomConfirm: 'Reset all completed topics in this room back to 0 / 14?',
     wrongTeamHint: 'Picked the wrong team?',
+    lockedByTeammateBanner: (name, num) =>
+      `${name} is asking Question ${num} — wait until they click "Done with This Question" to pick the next one.`,
+    askingByBadge: (name) => `${name} asking`,
     pushedToPartnerNotice: (num) => `Question ${num} is live on partners’ screens (you can finish the topic anytime)`,
 
     yourTurnToPresent: 'Your Team’s Turn to Present!',
@@ -473,7 +484,7 @@ export const UI: Record<Lang, UIStrings> = {
     resetSessionBtn: 'Start a Fresh Round',
 
     errInvalidCode: 'Please enter a room code with at least 2 letters or numbers.',
-    errTeamFull: (team) => `${team} is already full (max 5 students).`,
+    errTeamFull: (team) => `${team} is already full (max 6 students).`,
     errConnection: 'Cannot connect to sync server. Please make sure the server is running.',
     toastTurnSwapped: (team) => `It’s now ${team}’s turn to present!`,
     toastTopicEnded: (nextTeam) => `Topic complete! Now it’s ${nextTeam}’s turn to share.`,

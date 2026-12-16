@@ -13,6 +13,7 @@ import {
   ArrowRightLeft,
   Radio,
   Undo2,
+  Lock,
 } from 'lucide-react';
 
 interface PresenterViewProps {
@@ -20,6 +21,7 @@ interface PresenterViewProps {
   subLang: Lang | null;
   roomState: RoomState;
   topic: Topic;
+  clientId: string;
   onBackToTopics: () => void;
   onStartQa: () => void;
   onSelectQuestion: (index: number) => void;
@@ -33,6 +35,7 @@ export function PresenterView({
   subLang,
   roomState,
   topic,
+  clientId,
   onBackToTopics,
   onStartQa,
   onSelectQuestion,
@@ -152,9 +155,16 @@ export function PresenterView({
     );
   }
 
-  // ===================== PHASE: Q&A (All 5 questions + Controls on ONE screen!) =====================
+  // ===================== PHASE: Q&A (All 5 questions + Question-Owner Lock!) =====================
   const activeIdx = roomState.activeQuestionIndex;
   const askedSet = new Set(roomState.askedQuestionIndices);
+  const ownerId = roomState.activeQuestionOwnerId;
+  const ownerName = roomState.activeQuestionOwnerName || '';
+  const ownerOnline = Boolean(
+    ownerId && roomState.members[roomState.presentingTeam].some((m) => m.id === ownerId)
+  );
+  const isLockedByOther = activeIdx !== null && ownerOnline && ownerId !== clientId;
+  const isAnyQuestionLocked = activeIdx !== null && ownerOnline;
 
   return (
     <div className="mx-auto flex h-[calc(100dvh-3rem)] max-w-5xl flex-col px-3 py-2.5 sm:px-5 sm:py-3 animate-fade-in">
@@ -217,25 +227,29 @@ export function PresenterView({
         )}
       </div>
 
-      {/* 5 Compact Question Cards — designed to ALL fit in one viewport! */}
+      {/* 5 Compact Question Cards — locked while any question is active until its owner clicks "Done"! */}
       <div className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto py-0.5">
         {topic.questions.map((q, idx) => {
           const isActive = activeIdx === idx;
           const isAsked = askedSet.has(idx);
+          const isDisabled = isAnyQuestionLocked && !isActive;
 
           return (
             <button
               key={idx}
               type="button"
+              disabled={isAnyQuestionLocked}
               onClick={() => onSelectQuestion(idx)}
-              className={`flex flex-1 cursor-pointer items-center gap-2.5 rounded-2xl border-2 px-3 py-2 text-left transition-all sm:gap-3 sm:px-4 ${
+              className={`flex flex-1 items-center gap-2.5 rounded-2xl border-2 px-3 py-2 text-left transition-all sm:gap-3 sm:px-4 ${
                 isActive
                   ? isTw
-                    ? 'border-[#D9533F] bg-[#FFF5F3] shadow-xs'
-                    : 'border-[#2D63A8] bg-[#F2F7FF] shadow-xs'
-                  : isAsked
-                    ? 'border-[#D4EBDF] bg-[#F6FCF8]'
-                    : 'border-[#EAE4DC] bg-white hover:border-[#CFC6B9]'
+                    ? 'cursor-default border-[#D9533F] bg-[#FFF5F3] shadow-xs'
+                    : 'cursor-default border-[#2D63A8] bg-[#F2F7FF] shadow-xs'
+                  : isDisabled
+                    ? 'cursor-not-allowed border-[#EFECE6] bg-[#F8F6F2] opacity-55'
+                    : isAsked
+                      ? 'cursor-pointer border-[#D4EBDF] bg-[#F6FCF8] hover:border-[#9ECDB5]'
+                      : 'cursor-pointer border-[#EAE4DC] bg-white hover:border-[#CFC6B9]'
               }`}
             >
               {/* Number / Status Circle */}
@@ -271,7 +285,11 @@ export function PresenterView({
                   }`}
                 >
                   <Radio className="h-3 w-3 animate-pulse" />
-                  <span className="hidden sm:inline">{t.askingNowBadge}</span>
+                  <span className="hidden sm:inline">
+                    {isLockedByOther && ownerName
+                      ? t.askingByBadge(ownerName)
+                      : t.askingNowBadge}
+                  </span>
                 </span>
               )}
               {isAsked && !isActive && (
@@ -285,54 +303,60 @@ export function PresenterView({
         })}
       </div>
 
-      {/* Sticky Bottom Control Bar — Mobile-friendly 2 rows when active so buttons NEVER squeeze or get mis-tapped! */}
+      {/* Sticky Bottom Control Bar — Locked for other teammates while question owner is presenting! */}
       <div className="mt-2 shrink-0 rounded-2xl border border-[#EAE4DC] bg-white p-2 shadow-xs">
         {activeIdx !== null ? (
-          <div className="space-y-1.5">
-            {/* Live push confirmation strip (especially reassuring on mobile!) */}
-            <div className="flex items-center justify-center gap-1.5 text-[11px] font-semibold text-[#187051]">
-              <Radio className="h-3 w-3 shrink-0 animate-pulse text-[#D9533F]" />
-              <span className="truncate">{t.pushedToPartnerNotice(activeIdx + 1)}</span>
+          isLockedByOther ? (
+            <div className="flex items-center justify-center gap-2 rounded-xl border border-[#F3DFC1] bg-[#FFF9EE] px-4 py-3 text-center text-xs font-bold text-[#9A5B13] sm:text-sm">
+              <Lock className="h-4 w-4 shrink-0" />
+              <span>{t.lockedByTeammateBanner(ownerName || '...', activeIdx + 1)}</span>
             </div>
+          ) : (
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-center gap-1.5 text-[11px] font-semibold text-[#187051]">
+                <Radio className="h-3 w-3 shrink-0 animate-pulse text-[#D9533F]" />
+                <span className="truncate">{t.pushedToPartnerNotice(activeIdx + 1)}</span>
+              </div>
 
-            <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center">
-              <div className="flex items-center gap-1.5 sm:flex-1">
+              <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center">
+                <div className="flex items-center gap-1.5 sm:flex-1">
+                  <button
+                    type="button"
+                    onClick={onClearQuestion}
+                    title={t.hideQuestionBtn}
+                    className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1 rounded-xl border border-[#DFD8CE] bg-[#FAF8F5] px-3 py-2.5 text-xs font-bold text-[#5E5851] hover:bg-[#F0EAE2]"
+                  >
+                    <Undo2 className="h-3.5 w-3.5" />
+                    <span>{t.hideQuestionBtn}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={onMarkAnswered}
+                    className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#1F8A64] px-4 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-[#197554] active:scale-99"
+                  >
+                    <CheckCircle2 className="h-4 w-4 shrink-0" />
+                    <span>
+                      {t.markAnsweredBtn} (#{activeIdx + 1})
+                    </span>
+                  </button>
+                </div>
+
                 <button
                   type="button"
-                  onClick={onClearQuestion}
-                  title={t.hideQuestionBtn}
-                  className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1 rounded-xl border border-[#DFD8CE] bg-[#FAF8F5] px-3 py-2.5 text-xs font-bold text-[#5E5851] hover:bg-[#F0EAE2]"
+                  onClick={onEndTopic}
+                  className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#22201E] bg-[#22201E] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#3A3734] sm:py-2.5 sm:text-sm"
                 >
-                  <Undo2 className="h-3.5 w-3.5" />
-                  <span>{t.hideQuestionBtn}</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={onMarkAnswered}
-                  className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#1F8A64] px-4 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-[#197554] active:scale-99"
-                >
-                  <CheckCircle2 className="h-4 w-4 shrink-0" />
+                  <ArrowRightLeft className="h-3.5 w-3.5 shrink-0" />
                   <span>
-                    {t.markAnsweredBtn} (#{activeIdx + 1})
+                    {remainingAfterThis === 0
+                      ? t.endTopicFinishBtn
+                      : t.endTopicAndSwapBtn(t.teamName[nextPresentingTeam])}
                   </span>
                 </button>
               </div>
-
-              <button
-                type="button"
-                onClick={onEndTopic}
-                className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#22201E] bg-[#22201E] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#3A3734] sm:py-2.5 sm:text-sm"
-              >
-                <ArrowRightLeft className="h-3.5 w-3.5 shrink-0" />
-                <span>
-                  {remainingAfterThis === 0
-                    ? t.endTopicFinishBtn
-                    : t.endTopicAndSwapBtn(t.teamName[nextPresentingTeam])}
-                </span>
-              </button>
             </div>
-          </div>
+          )
         ) : (
           <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between">
             <span className="px-1 text-center text-[11px] font-medium text-[#7A736A] sm:text-left sm:text-xs">
