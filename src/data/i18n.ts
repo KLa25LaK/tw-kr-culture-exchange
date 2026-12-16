@@ -175,8 +175,8 @@ export const UI: Record<Lang, UIStrings> = {
     videoCallNote:
       '視訊與語音請使用老師提供的會議（如 Meet / Zoom），本網頁只負責同步圖片、講稿與提問卡。',
     roomCodeLabel: '小組房間代碼',
-    officialRoomsTab: '正式房間 (1–8)',
-    testRoomsTab: '測試房間 (1–8)',
+    officialRoomsTab: '正式房間 (1–16)',
+    testRoomsTab: '測試房間 (1–16)',
     officialRoomName: (n) => `正式 ${n}`,
     testRoomName: (n) => `測試 ${n}`,
     selectRoomLabel: '點選要進入的房間（同組點同一間即可，免密碼）',
@@ -327,8 +327,8 @@ export const UI: Record<Lang, UIStrings> = {
     videoCallNote:
       '화상 통화는 선생님이 안내한 회의(Zoom/Meet 등)로 진행하세요. 이 페이지는 그림·대본·질문 동기화 전용입니다.',
     roomCodeLabel: '모둠 방 코드',
-    officialRoomsTab: '정식 방 (1–8)',
-    testRoomsTab: '테스트 방 (1–8)',
+    officialRoomsTab: '정식 방 (1–16)',
+    testRoomsTab: '테스트 방 (1–16)',
     officialRoomName: (n) => `정식 ${n}`,
     testRoomName: (n) => `테스트 ${n}`,
     selectRoomLabel: '입장할 방을 선택하세요 (같은 조끼리 같은 방 클릭)',
@@ -479,8 +479,8 @@ export const UI: Record<Lang, UIStrings> = {
     videoCallNote:
       'Use your teacher’s video call (Zoom/Meet) for camera & voice — this page only syncs illustrations, scripts, and Q&A cards.',
     roomCodeLabel: 'Group Room Code',
-    officialRoomsTab: 'Official Rooms (1–8)',
-    testRoomsTab: 'Test Rooms (1–8)',
+    officialRoomsTab: 'Official Rooms (1–16)',
+    testRoomsTab: 'Test Rooms (1–16)',
     officialRoomName: (n) => `Room ${n}`,
     testRoomName: (n) => `Test ${n}`,
     selectRoomLabel: 'Tap a room to join (same room as your partners, no password)',

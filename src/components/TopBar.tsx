@@ -56,9 +56,9 @@ export function TopBar({
   const isHiddenCode = new URLSearchParams(window.location.search).get('hideRoomCode') === '1';
   const formatRoomLabel = (code: string): string => {
     if (isHiddenCode) return 'TEST';
-    const officialMatch = /^ROOM([1-8])$/.exec(code);
+    const officialMatch = /^ROOM(1[0-6]|[1-9])$/.exec(code);
     if (officialMatch) return t.officialRoomName(Number(officialMatch[1]));
-    const testMatch = /^TEST([1-8])$/.exec(code);
+    const testMatch = /^TEST(1[0-6]|[1-9])$/.exec(code);
     if (testMatch) return t.testRoomName(Number(testMatch[1]));
     return code;
   };

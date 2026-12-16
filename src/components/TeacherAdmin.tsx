@@ -20,7 +20,7 @@ interface TeacherAdminProps {
   onExit: () => void;
 }
 
-const ROOM_NUMBERS = [1, 2, 3, 4, 5, 6, 7, 8] as const;
+const ROOM_NUMBERS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16] as const;
 const OFFICIAL_CODES = ROOM_NUMBERS.map((n) => `ROOM${n}`);
 const TEST_CODES = ROOM_NUMBERS.map((n) => `TEST${n}`);
 const STUDENT_ROOM_CODES = [...OFFICIAL_CODES, ...TEST_CODES];
@@ -80,23 +80,23 @@ const ADMIN_COPY: Record<
 > = {
   'zh-TW': {
     headerTitle: '教師後台管理',
-    headerSub: '管理學生 8 間正式房與 8 間測試房（重置進度／刪除清空房間）',
+    headerSub: '管理學生 16 間正式房與 16 間測試房（重置進度／刪除清空房間）',
     backBtn: '返回學生首頁',
     bulkTitle: '批次管理學生房間',
-    resetAllOfficial: '重置 8 間正式房進度',
-    resetAllTest: '重置 8 間測試房進度',
-    deleteAllOfficial: '刪除清空 8 間正式房',
-    deleteAllTest: '刪除清空 8 間測試房',
-    deleteAllStudent: '一鍵刪除清空全部 16 間學生房',
-    confirmResetOfficial: '確定要將「正式 1 ～ 正式 8」的討論進度歸零（保留線上同學）嗎？',
-    confirmResetTest: '確定要將「測試 1 ～ 測試 8」的討論進度歸零（保留線上同學）嗎？',
-    confirmDeleteOfficial: '確定要刪除並清空「正式 1 ～ 正式 8」的所有房間資料與成員嗎？',
-    confirmDeleteTest: '確定要刪除並清空「測試 1 ～ 測試 8」的所有房間資料與成員嗎？',
+    resetAllOfficial: '重置 16 間正式房進度',
+    resetAllTest: '重置 16 間測試房進度',
+    deleteAllOfficial: '刪除清空 16 間正式房',
+    deleteAllTest: '刪除清空 16 間測試房',
+    deleteAllStudent: '一鍵刪除清空全部 32 間學生房',
+    confirmResetOfficial: '確定要將「正式 1 ～ 正式 16」的討論進度歸零（保留線上同學）嗎？',
+    confirmResetTest: '確定要將「測試 1 ～ 測試 16」的討論進度歸零（保留線上同學）嗎？',
+    confirmDeleteOfficial: '確定要刪除並清空「正式 1 ～ 正式 16」的所有房間資料與成員嗎？',
+    confirmDeleteTest: '確定要刪除並清空「測試 1 ～ 測試 16」的所有房間資料與成員嗎？',
     confirmDeleteAll:
-      '確定要刪除並清空全部 16 間學生房（正式 1–8 ＋ 測試 1–8）的所有資料與成員嗎？線上學生將退回首頁。',
+      '確定要刪除並清空全部 32 間學生房（正式 1–16 ＋ 測試 1–16）的所有資料與成員嗎？線上學生將退回首頁。',
     actionDone: '操作完成！',
-    sectionOfficial: '學生正式房間（1–8）',
-    sectionTest: '學生測試房間（1–8）',
+    sectionOfficial: '學生正式房間（1–16）',
+    sectionTest: '學生測試房間（1–16）',
     idleStatus: '空房',
     phaseLabel: {
       selecting: '選題中',
@@ -115,22 +115,22 @@ const ADMIN_COPY: Record<
   },
   ko: {
     headerTitle: '교사 관리 페이지',
-    headerSub: '학생용 정식 방 8개 및 테스트 방 8개 관리 (초기화 / 방 삭제)',
+    headerSub: '학생용 정식 방 16개 및 테스트 방 16개 관리 (초기화 / 방 삭제)',
     backBtn: '학생 홈으로',
     bulkTitle: '학생 방 일괄 관리',
-    resetAllOfficial: '정식 방 1–8 진행 초기화',
-    resetAllTest: '테스트 방 1–8 진행 초기화',
-    deleteAllOfficial: '정식 방 1–8 전체 삭제/비우기',
-    deleteAllTest: '테스트 방 1–8 전체 삭제/비우기',
-    deleteAllStudent: '학생 방 16개 모두 삭제/비우기',
-    confirmResetOfficial: '정식 방 1~8의 진행 기록을 모두 초기화할까요?',
-    confirmResetTest: '테스트 방 1~8의 진행 기록을 모두 초기화할까요?',
-    confirmDeleteOfficial: '정식 방 1~8의 데이터와 멤버를 모두 삭제할까요?',
-    confirmDeleteTest: '테스트 방 1~8의 데이터와 멤버를 모두 삭제할까요?',
-    confirmDeleteAll: '학생 방 16개의 모든 데이터와 멤버를 삭제하고 비울까요?',
+    resetAllOfficial: '정식 방 1–16 진행 초기화',
+    resetAllTest: '테스트 방 1–16 진행 초기화',
+    deleteAllOfficial: '정식 방 1–16 전체 삭제/비우기',
+    deleteAllTest: '테스트 방 1–16 전체 삭제/비우기',
+    deleteAllStudent: '학생 방 32개 모두 삭제/비우기',
+    confirmResetOfficial: '정식 방 1~16의 진행 기록을 모두 초기화할까요?',
+    confirmResetTest: '테스트 방 1~16의 진행 기록을 모두 초기화할까요?',
+    confirmDeleteOfficial: '정식 방 1~16의 데이터와 멤버를 모두 삭제할까요?',
+    confirmDeleteTest: '테스트 방 1~16의 데이터와 멤버를 모두 삭제할까요?',
+    confirmDeleteAll: '학생 방 32개의 모든 데이터와 멤버를 삭제하고 비울까요?',
     actionDone: '완료되었습니다!',
-    sectionOfficial: '학생 정식 방 (1–8)',
-    sectionTest: '학생 테스트 방 (1–8)',
+    sectionOfficial: '학생 정식 방 (1–16)',
+    sectionTest: '학생 테스트 방 (1–16)',
     idleStatus: '비어 있음',
     phaseLabel: {
       selecting: '주제 선택 중',
@@ -149,23 +149,23 @@ const ADMIN_COPY: Record<
   },
   en: {
     headerTitle: 'Teacher Admin Panel',
-    headerSub: 'Manage the 8 Official & 8 Test student rooms (reset progress / delete rooms)',
+    headerSub: 'Manage the 16 Official & 16 Test student rooms (reset progress / delete rooms)',
     backBtn: 'Back to Student Home',
     bulkTitle: 'Bulk Student Room Actions',
-    resetAllOfficial: 'Reset 8 Official Rooms',
-    resetAllTest: 'Reset 8 Test Rooms',
-    deleteAllOfficial: 'Delete & Clear 8 Official Rooms',
-    deleteAllTest: 'Delete & Clear 8 Test Rooms',
-    deleteAllStudent: 'Delete & Clear All 16 Student Rooms',
-    confirmResetOfficial: 'Reset discussion progress for Official Rooms 1–8?',
-    confirmResetTest: 'Reset discussion progress for Test Rooms 1–8?',
-    confirmDeleteOfficial: 'Delete all room data & members in Official Rooms 1–8?',
-    confirmDeleteTest: 'Delete all room data & members in Test Rooms 1–8?',
+    resetAllOfficial: 'Reset 16 Official Rooms',
+    resetAllTest: 'Reset 16 Test Rooms',
+    deleteAllOfficial: 'Delete & Clear 16 Official Rooms',
+    deleteAllTest: 'Delete & Clear 16 Test Rooms',
+    deleteAllStudent: 'Delete & Clear All 32 Student Rooms',
+    confirmResetOfficial: 'Reset discussion progress for Official Rooms 1–16?',
+    confirmResetTest: 'Reset discussion progress for Test Rooms 1–16?',
+    confirmDeleteOfficial: 'Delete all room data & members in Official Rooms 1–16?',
+    confirmDeleteTest: 'Delete all room data & members in Test Rooms 1–16?',
     confirmDeleteAll:
-      'Delete all room data & members across all 16 student rooms? Online students will return to the lobby.',
+      'Delete all room data & members across all 32 student rooms? Online students will return to the lobby.',
     actionDone: 'Done!',
-    sectionOfficial: 'Student Official Rooms (1–8)',
-    sectionTest: 'Student Test Rooms (1–8)',
+    sectionOfficial: 'Student Official Rooms (1–16)',
+    sectionTest: 'Student Test Rooms (1–16)',
     idleStatus: 'Empty',
     phaseLabel: {
       selecting: 'Picking Topic',
@@ -198,9 +198,9 @@ export function TeacherAdmin({ lang, onExit }: TeacherAdminProps) {
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   const getRoomDisplayName = (code: string): string => {
-    const officialMatch = /^ROOM([1-8])$/.exec(code);
+    const officialMatch = /^ROOM(1[0-6]|[1-9])$/.exec(code);
     if (officialMatch) return t.officialRoomName(Number(officialMatch[1]));
-    const testMatch = /^TEST([1-8])$/.exec(code);
+    const testMatch = /^TEST(1[0-6]|[1-9])$/.exec(code);
     if (testMatch) return t.testRoomName(Number(testMatch[1]));
     return code;
   };

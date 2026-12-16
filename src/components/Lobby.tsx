@@ -37,7 +37,7 @@ interface LobbyProps {
 
 type RoomCategory = 'official' | 'test';
 
-const ROOM_NUMBERS = [1, 2, 3, 4, 5, 6, 7, 8] as const;
+const ROOM_NUMBERS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16] as const;
 const OFFICIAL_CODES = ROOM_NUMBERS.map((n) => `ROOM${n}`);
 const TEST_CODES = ROOM_NUMBERS.map((n) => `TEST${n}`);
 
@@ -205,8 +205,8 @@ export function Lobby({
                   </button>
                 </div>
 
-                {/* 4x2 Room Cards — clicking enters Step 2 (Country + Name) */}
-                <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                {/* 4x4 Room Cards (1-16) — clicking enters Step 2 (Country + Name) */}
+                <div className="grid grid-cols-4 gap-1.5 sm:gap-2">
                   {ROOM_NUMBERS.map((num) => {
                     const code = category === 'official' ? `ROOM${num}` : `TEST${num}`;
                     const label =
@@ -219,7 +219,7 @@ export function Lobby({
                         key={code}
                         type="button"
                         onClick={() => handlePickRoom(code)}
-                        className={`group flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 px-2 py-3.5 text-center transition hover:-translate-y-0.5 hover:shadow-sm ${
+                        className={`group flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 px-1 py-2 text-center transition hover:-translate-y-0.5 hover:shadow-sm ${
                           isActiveRoom
                             ? 'border-[#CBEAD9] bg-[#F4FBF7] text-[#22201E] hover:border-[#1F8A64]'
                             : category === 'official'
@@ -227,9 +227,9 @@ export function Lobby({
                               : 'border-[#EAE4DC] bg-[#FAF8F5] text-[#22201E] hover:border-[#1F8A64] hover:bg-white'
                         }`}
                       >
-                        <span className="text-sm font-bold">{label}</span>
-                        <span className="mt-1 text-[11px] font-semibold text-[#6B655E]">
-                          🇹🇼{c.tw}/6 · 🇰🇷{c.kr}/6
+                        <span className="text-xs font-bold sm:text-[13px]">{label}</span>
+                        <span className="mt-0.5 text-[10px] font-semibold text-[#6B655E]">
+                          🇹🇼{c.tw} 🇰🇷{c.kr}
                         </span>
                       </button>
                     );
