@@ -6,12 +6,12 @@ import { isFirebaseConfigured } from '../firebaseConfig';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import {
   Users,
+  ArrowLeft,
   ArrowRight,
   AlertCircle,
   Lock,
   FlaskConical,
   Sparkles,
-  Video,
   Check,
 } from 'lucide-react';
 
@@ -37,7 +37,13 @@ const ROOM_NUMBERS = [1, 2, 3, 4, 5, 6, 7, 8] as const;
 const OFFICIAL_CODES = ROOM_NUMBERS.map((n) => `ROOM${n}`);
 const TEST_CODES = ROOM_NUMBERS.map((n) => `TEST${n}`);
 
-function parseInitialSelection(initialCode: string): { category: RoomCategory; code: string } {
+const BACK_TO_ROOMS_LABEL: Record<Lang, string> = {
+  'zh-TW': '返回選擇其他房間',
+  ko: '다른 방 선택하기',
+  en: 'Choose Another Room',
+};
+
+function parseInitialRoom(initialCode: string): { category: RoomCategory; code: string | null } {
   const upper = (initialCode || '').trim().toUpperCase();
   if (TEST_CODES.includes(upper)) {
     return { category: 'test', code: upper };
@@ -45,7 +51,7 @@ function parseInitialSelection(initialCode: string): { category: RoomCategory; c
   if (OFFICIAL_CODES.includes(upper)) {
     return { category: 'official', code: upper };
   }
-  return { category: 'official', code: 'ROOM1' };
+  return { category: 'official', code: null };
 }
 
 export function Lobby({
@@ -59,9 +65,10 @@ export function Lobby({
   onOpenTeacherPreview,
 }: LobbyProps) {
   const t = UI[lang];
-  const initial = useMemo(() => parseInitialSelection(initialRoomCode), [initialRoomCode]);
+  const initial = useMemo(() => parseInitialRoom(initialRoomCode), [initialRoomCode]);
   const [category, setCategory] = useState<RoomCategory>(initial.category);
-  const [selectedCode, setSelectedCode] = useState<string>(initial.code);
+  // null = Step 1 (choose a room); non-null = Step 2 (inside chosen room, choose country & name)
+  const [enteredRoomCode, setEnteredRoomCode] = useState<string | null>(initial.code);
   const [team, setTeam] = useState<Team | null>(null);
   const [name, setName] = useState<string>(() => localStorage.getItem('twkr_nickname') || '');
   const [firstTeam, setFirstTeam] = useState<Team>('tw');
@@ -77,14 +84,15 @@ export function Lobby({
     return () => unsub();
   }, [category]);
 
-  const handleSwitchCategory = (nextCat: RoomCategory) => {
-    setCategory(nextCat);
-    const defaultCode = nextCat === 'official' ? 'ROOM1' : 'TEST1';
-    if (nextCat === 'official' && !OFFICIAL_CODES.includes(selectedCode)) {
-      setSelectedCode(defaultCode);
-    } else if (nextCat === 'test' && !TEST_CODES.includes(selectedCode)) {
-      setSelectedCode(defaultCode);
-    }
+  const handlePickRoom = (code: string) => {
+    setEnteredRoomCode(code);
+    setTeam(null);
+    if (errorMessage) onClearError();
+  };
+
+  const handleBackToRooms = () => {
+    setEnteredRoomCode(null);
+    setTeam(null);
     if (errorMessage) onClearError();
   };
 
@@ -96,21 +104,25 @@ export function Lobby({
   };
 
   const trimmedName = name.trim();
-  const selectedCounts = countsMap[selectedCode] ?? { tw: 0, kr: 0 };
+  const selectedCounts = enteredRoomCode
+    ? (countsMap[enteredRoomCode] ?? { tw: 0, kr: 0 })
+    : { tw: 0, kr: 0 };
   const twCount = selectedCounts.tw;
   const krCount = selectedCounts.kr;
   const twFull = twCount >= 5;
   const krFull = krCount >= 5;
   const roomHasMembers = twCount + krCount > 0;
   const selectedTeamFull = team === 'tw' ? twFull : team === 'kr' ? krFull : false;
-  const canJoin = Boolean(team && trimmedName.length > 0 && selectedCode && !selectedTeamFull);
+  const canJoin = Boolean(
+    enteredRoomCode && team && trimmedName.length > 0 && !selectedTeamFull
+  );
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!canJoin || !team) return;
+    if (!canJoin || !team || !enteredRoomCode) return;
     localStorage.setItem('twkr_nickname', trimmedName);
     onJoin({
-      roomCode: selectedCode,
+      roomCode: enteredRoomCode,
       name: trimmedName,
       team,
       initialPresentingTeam: firstTeam,
@@ -123,7 +135,7 @@ export function Lobby({
       ? t.needCountryBtn
       : !trimmedName
         ? t.needNameBtn
-        : `${t.joinRoomBtn}（${getRoomDisplayLabel(selectedCode)}）`;
+        : `${t.joinRoomBtn}（${enteredRoomCode ? getRoomDisplayLabel(enteredRoomCode) : ''}）`;
 
   return (
     <div className="flex min-h-dvh flex-col bg-[#FAF8F5]">
@@ -141,263 +153,267 @@ export function Lobby({
         </div>
       </header>
 
-      {/* Main Content: Join Card first on mobile, side-by-side on desktop */}
+      {/* Main Content */}
       <main className="mx-auto flex w-full max-w-6xl flex-1 items-center px-3 pt-1 pb-5 sm:px-6">
         <div className="grid w-full grid-cols-1 items-center gap-5 lg:grid-cols-12 lg:gap-8">
-          {/* Join Card (Order 1 on mobile, Right column on desktop) */}
+          {/* Right Card (Order 1 on mobile, Right column on desktop) */}
           <div className="order-1 lg:order-2 lg:col-span-6">
-            <form
-              onSubmit={handleSubmit}
-              className="rounded-3xl border border-[#E6DFD6] bg-white p-4 shadow-md sm:p-5"
-            >
-              {/* Clear note that video/audio happens in teacher's Zoom/Meet */}
-              <div className="mb-3 flex items-start gap-2 rounded-2xl border border-[#E6EEF8] bg-[#F5F9FE] px-3 py-2 text-[11px] leading-snug font-semibold text-[#2A5385] sm:text-xs">
-                <Video className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                <span>{t.videoCallNote}</span>
-              </div>
-
-              <div className="space-y-3.5">
-                {/* STEP 1: Country Selection (Required — not pre-selected!) */}
-                <div>
-                  <div className="mb-1.5 flex items-center justify-between">
-                    <label className="text-xs font-bold text-[#22201E] sm:text-sm">
-                      {t.step1CountryLabel}
-                    </label>
-                    <span className="rounded-full bg-[#FDF1EE] px-2 py-0.5 text-[10px] font-bold text-[#C84330]">
-                      {t.requiredBadge}
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-2 gap-2.5">
-                    <button
-                      type="button"
-                      disabled={twFull}
-                      onClick={() => {
-                        setTeam('tw');
-                        if (errorMessage) onClearError();
-                      }}
-                      className={`relative flex cursor-pointer items-center gap-2.5 rounded-2xl border-2 p-2.5 text-left transition ${
-                        twFull
-                          ? 'cursor-not-allowed border-[#EAE4DC] bg-[#F5F2ED] opacity-60'
-                          : team === 'tw'
-                            ? 'border-[#D9533F] bg-[#FDF1EE] shadow-xs'
-                            : 'border-[#EAE4DC] bg-white hover:border-[#E8ABA1]'
-                      }`}
-                    >
-                      <span className="text-2xl">🇹🇼</span>
-                      <div className="min-w-0">
-                        <div className="text-sm font-bold text-[#22201E]">{t.teamName.tw}</div>
-                        <div className="text-[11px] font-medium text-[#7A736A]">
-                          {twFull ? t.teamFullBadge : t.teamCapacity(twCount, 5)}
-                        </div>
-                      </div>
-                      {team === 'tw' && (
-                        <span className="absolute top-2 right-2 flex h-5 w-5 items-center justify-center rounded-full bg-[#D9533F] text-white">
-                          <Check className="h-3 w-3" />
-                        </span>
-                      )}
-                    </button>
-
-                    <button
-                      type="button"
-                      disabled={krFull}
-                      onClick={() => {
-                        setTeam('kr');
-                        if (errorMessage) onClearError();
-                      }}
-                      className={`relative flex cursor-pointer items-center gap-2.5 rounded-2xl border-2 p-2.5 text-left transition ${
-                        krFull
-                          ? 'cursor-not-allowed border-[#EAE4DC] bg-[#F5F2ED] opacity-60'
-                          : team === 'kr'
-                            ? 'border-[#2D63A8] bg-[#EEF4FC] shadow-xs'
-                            : 'border-[#EAE4DC] bg-white hover:border-[#A8C4E6]'
-                      }`}
-                    >
-                      <span className="text-2xl">🇰🇷</span>
-                      <div className="min-w-0">
-                        <div className="text-sm font-bold text-[#22201E]">{t.teamName.kr}</div>
-                        <div className="text-[11px] font-medium text-[#7A736A]">
-                          {krFull ? t.teamFullBadge : t.teamCapacity(krCount, 5)}
-                        </div>
-                      </div>
-                      {team === 'kr' && (
-                        <span className="absolute top-2 right-2 flex h-5 w-5 items-center justify-center rounded-full bg-[#2D63A8] text-white">
-                          <Check className="h-3 w-3" />
-                        </span>
-                      )}
-                    </button>
-                  </div>
+            {enteredRoomCode === null ? (
+              /* ===================== STEP 1: ROOM SELECTION ONLY ===================== */
+              <div className="rounded-3xl border border-[#E6DFD6] bg-white p-5 shadow-md sm:p-6">
+                <div className="mb-3">
+                  <h2 className="text-base font-bold text-[#22201E] sm:text-lg">
+                    {t.selectRoomLabel}
+                  </h2>
                 </div>
 
-                {/* STEP 2: Name Input (Required!) */}
-                <div>
-                  <div className="mb-1 flex items-center justify-between">
-                    <label className="text-xs font-bold text-[#22201E] sm:text-sm">
-                      {t.step2NameLabel}
-                    </label>
-                    <span className="rounded-full bg-[#FDF1EE] px-2 py-0.5 text-[10px] font-bold text-[#C84330]">
-                      {t.requiredBadge}
-                    </span>
-                  </div>
-                  <input
-                    type="text"
-                    required
-                    value={name}
-                    onChange={(e) => {
-                      setName(e.target.value);
-                      if (errorMessage) onClearError();
-                    }}
-                    placeholder={t.nicknamePlaceholder}
-                    maxLength={24}
-                    className={`w-full rounded-xl border-2 px-3.5 py-2 text-sm font-medium text-[#22201E] transition outline-none ${
-                      trimmedName
-                        ? 'border-[#CFE5D9] bg-white focus:border-[#22201E]'
-                        : 'border-[#DED6CA] bg-[#FAF8F5] focus:border-[#22201E] focus:bg-white'
+                {/* Category Tabs: Official (1-8) vs Test (1-8) */}
+                <div className="mb-3 grid grid-cols-2 gap-1.5 rounded-2xl bg-[#F3EFE9] p-1">
+                  <button
+                    type="button"
+                    onClick={() => setCategory('official')}
+                    className={`inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-bold transition ${
+                      category === 'official'
+                        ? 'bg-[#22201E] text-white shadow-xs'
+                        : 'text-[#6B655E] hover:text-[#22201E]'
                     }`}
-                  />
+                  >
+                    <Sparkles className="h-3.5 w-3.5" />
+                    <span>{t.officialRoomsTab}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setCategory('test')}
+                    className={`inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-bold transition ${
+                      category === 'test'
+                        ? 'bg-[#1F8A64] text-white shadow-xs'
+                        : 'text-[#6B655E] hover:text-[#22201E]'
+                    }`}
+                  >
+                    <FlaskConical className="h-3.5 w-3.5" />
+                    <span>{t.testRoomsTab}</span>
+                  </button>
                 </div>
 
-                {/* STEP 3: 8 Official Rooms / 8 Test Rooms Selector */}
-                <div>
-                  <div className="mb-1.5 flex items-center justify-between gap-2">
-                    <label className="text-xs font-bold text-[#22201E] sm:text-sm">
-                      {t.step3RoomLabel}
-                    </label>
-                  </div>
+                {/* 4x2 Room Cards — clicking enters Step 2 (Country + Name) */}
+                <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                  {ROOM_NUMBERS.map((num) => {
+                    const code = category === 'official' ? `ROOM${num}` : `TEST${num}`;
+                    const label =
+                      category === 'official' ? t.officialRoomName(num) : t.testRoomName(num);
+                    const c = countsMap[code] ?? { tw: 0, kr: 0 };
+                    const isActiveRoom = c.tw + c.kr > 0;
 
-                  {/* Category Tabs: Official (1-8) vs Test (1-8) */}
-                  <div className="mb-2 grid grid-cols-2 gap-1.5 rounded-2xl bg-[#F3EFE9] p-1">
-                    <button
-                      type="button"
-                      onClick={() => handleSwitchCategory('official')}
-                      className={`inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl py-1.5 text-xs font-bold transition ${
-                        category === 'official'
-                          ? 'bg-[#22201E] text-white shadow-xs'
-                          : 'text-[#6B655E] hover:text-[#22201E]'
-                      }`}
-                    >
-                      <Sparkles className="h-3.5 w-3.5" />
-                      <span>{t.officialRoomsTab}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleSwitchCategory('test')}
-                      className={`inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl py-1.5 text-xs font-bold transition ${
-                        category === 'test'
-                          ? 'bg-[#1F8A64] text-white shadow-xs'
-                          : 'text-[#6B655E] hover:text-[#22201E]'
-                      }`}
-                    >
-                      <FlaskConical className="h-3.5 w-3.5" />
-                      <span>{t.testRoomsTab}</span>
-                    </button>
-                  </div>
-
-                  {/* 4x2 Room Buttons Grid */}
-                  <div className="grid grid-cols-4 gap-1.5 sm:gap-2">
-                    {ROOM_NUMBERS.map((num) => {
-                      const code = category === 'official' ? `ROOM${num}` : `TEST${num}`;
-                      const label =
-                        category === 'official' ? t.officialRoomName(num) : t.testRoomName(num);
-                      const c = countsMap[code] ?? { tw: 0, kr: 0 };
-                      const isSelected = selectedCode === code;
-                      const isActiveRoom = c.tw + c.kr > 0;
-
-                      return (
-                        <button
-                          key={code}
-                          type="button"
-                          onClick={() => {
-                            setSelectedCode(code);
-                            if (errorMessage) onClearError();
-                          }}
-                          className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 px-1 py-1.5 text-center transition ${
-                            isSelected
-                              ? category === 'official'
-                                ? 'border-[#22201E] bg-[#22201E] text-white shadow-xs'
-                                : 'border-[#1F8A64] bg-[#1F8A64] text-white shadow-xs'
-                              : isActiveRoom
-                                ? 'border-[#D5E9DE] bg-[#F4FBF7] text-[#22201E] hover:border-[#9ECDB5]'
-                                : 'border-[#EAE4DC] bg-[#FAF8F5] text-[#22201E] hover:border-[#CFC6B9] hover:bg-white'
-                          }`}
-                        >
-                          <span className="text-xs font-bold sm:text-[13px]">{label}</span>
-                          <span
-                            className={`mt-0.5 text-[10px] font-semibold ${
-                              isSelected ? 'text-white/85' : 'text-[#7A736A]'
-                            }`}
-                          >
-                            🇹🇼{c.tw} 🇰🇷{c.kr}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  <p className="mt-1.5 flex items-center gap-1 text-[11px] font-medium text-[#1F8A64]">
-                    <Users className="h-3 w-3 shrink-0" />
-                    <span>
-                      {t.selectedRoomStatus(getRoomDisplayLabel(selectedCode), twCount, krCount)}
-                    </span>
-                  </p>
+                    return (
+                      <button
+                        key={code}
+                        type="button"
+                        onClick={() => handlePickRoom(code)}
+                        className={`group flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 px-2 py-3.5 text-center transition hover:-translate-y-0.5 hover:shadow-sm ${
+                          isActiveRoom
+                            ? 'border-[#CBEAD9] bg-[#F4FBF7] text-[#22201E] hover:border-[#1F8A64]'
+                            : category === 'official'
+                              ? 'border-[#EAE4DC] bg-[#FAF8F5] text-[#22201E] hover:border-[#22201E] hover:bg-white'
+                              : 'border-[#EAE4DC] bg-[#FAF8F5] text-[#22201E] hover:border-[#1F8A64] hover:bg-white'
+                        }`}
+                      >
+                        <span className="text-sm font-bold">{label}</span>
+                        <span className="mt-1 text-[11px] font-semibold text-[#6B655E]">
+                          🇹🇼{c.tw}/5 · 🇰🇷{c.kr}/5
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
-
-                {/* First presenting team (only if room currently has 0 online members) */}
-                {!roomHasMembers && (
-                  <div className="flex items-center justify-between gap-2 rounded-xl bg-[#FAF8F5] px-3 py-1.5">
-                    <span className="text-[11px] font-semibold text-[#6B655E]">
-                      {t.firstTurnLabel}
-                    </span>
-                    <div className="flex gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => setFirstTeam('tw')}
-                        className={`cursor-pointer rounded-lg px-2.5 py-1 text-xs font-bold transition ${
-                          firstTeam === 'tw'
-                            ? 'bg-[#D9533F] text-white'
-                            : 'bg-white text-[#5E5851]'
-                        }`}
-                      >
-                        🇹🇼 {t.teamShort.tw}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setFirstTeam('kr')}
-                        className={`cursor-pointer rounded-lg px-2.5 py-1 text-xs font-bold transition ${
-                          firstTeam === 'kr'
-                            ? 'bg-[#2D63A8] text-white'
-                            : 'bg-white text-[#5E5851]'
-                        }`}
-                      >
-                        🇰🇷 {t.teamShort.kr}
-                      </button>
-                    </div>
-                  </div>
-                )}
 
                 {!isFirebaseConfigured() && (
-                  <div className="flex items-start gap-2 rounded-xl border border-[#F3D8A8] bg-[#FFF9EC] px-3 py-2 text-xs font-semibold text-[#8C5B12]">
+                  <div className="mt-3 flex items-start gap-2 rounded-xl border border-[#F3D8A8] bg-[#FFF9EC] px-3 py-2 text-xs font-semibold text-[#8C5B12]">
                     <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                     <span>尚未填入 Firebase 設定（src/firebaseConfig.ts）。</span>
                   </div>
                 )}
-
-                {errorMessage && (
-                  <div className="flex items-start gap-2 rounded-xl border border-[#F3C6BF] bg-[#FDF1EE] px-3 py-2 text-xs font-semibold text-[#C84330]">
-                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                    <span>{errorMessage}</span>
-                  </div>
-                )}
-
-                <button
-                  type="submit"
-                  disabled={isJoining || !canJoin}
-                  className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[#22201E] px-6 py-3 text-base font-bold text-white shadow-sm transition hover:bg-[#383430] disabled:cursor-not-allowed disabled:opacity-45"
-                >
-                  <span>{joinButtonText}</span>
-                  {canJoin && <ArrowRight className="h-5 w-5" />}
-                </button>
               </div>
-            </form>
+            ) : (
+              /* ===================== STEP 2: AFTER CLICKING A ROOM — COUNTRY & NAME ===================== */
+              <form
+                onSubmit={handleSubmit}
+                className="rounded-3xl border border-[#E6DFD6] bg-white p-5 shadow-md sm:p-6 animate-pop-in"
+              >
+                {/* Room header + back button */}
+                <div className="mb-4 flex items-center justify-between gap-2 border-b border-[#F0EAE2] pb-3">
+                  <button
+                    type="button"
+                    onClick={handleBackToRooms}
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-[#E6DFD6] bg-[#FAF8F5] px-3 py-1.5 text-xs font-bold text-[#5E5851] transition hover:bg-[#F0EAE2]"
+                  >
+                    <ArrowLeft className="h-3.5 w-3.5" />
+                    <span>{BACK_TO_ROOMS_LABEL[lang]}</span>
+                  </button>
+
+                  <span
+                    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold text-white ${
+                      enteredRoomCode.startsWith('TEST') ? 'bg-[#1F8A64]' : 'bg-[#22201E]'
+                    }`}
+                  >
+                    <Users className="h-3.5 w-3.5" />
+                    <span>
+                      {getRoomDisplayLabel(enteredRoomCode)} · 🇹🇼{twCount}/5 · 🇰🇷{krCount}/5
+                    </span>
+                  </span>
+                </div>
+
+                <div className="space-y-4">
+                  {/* STEP 1 INSIDE ROOM: Country Selection (Required) */}
+                  <div>
+                    <div className="mb-1.5 flex items-center justify-between">
+                      <label className="text-xs font-bold text-[#22201E] sm:text-sm">
+                        {t.step1CountryLabel}
+                      </label>
+                      <span className="rounded-full bg-[#FDF1EE] px-2 py-0.5 text-[10px] font-bold text-[#C84330]">
+                        {t.requiredBadge}
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2.5">
+                      <button
+                        type="button"
+                        disabled={twFull}
+                        onClick={() => {
+                          setTeam('tw');
+                          if (errorMessage) onClearError();
+                        }}
+                        className={`relative flex cursor-pointer items-center gap-2.5 rounded-2xl border-2 p-3 text-left transition ${
+                          twFull
+                            ? 'cursor-not-allowed border-[#EAE4DC] bg-[#F5F2ED] opacity-60'
+                            : team === 'tw'
+                              ? 'border-[#D9533F] bg-[#FDF1EE] shadow-xs'
+                              : 'border-[#EAE4DC] bg-white hover:border-[#E8ABA1]'
+                        }`}
+                      >
+                        <span className="text-2xl">🇹🇼</span>
+                        <div className="min-w-0">
+                          <div className="text-sm font-bold text-[#22201E]">{t.teamName.tw}</div>
+                          <div className="text-[11px] font-medium text-[#7A736A]">
+                            {twFull ? t.teamFullBadge : t.teamCapacity(twCount, 5)}
+                          </div>
+                        </div>
+                        {team === 'tw' && (
+                          <span className="absolute top-2 right-2 flex h-5 w-5 items-center justify-center rounded-full bg-[#D9533F] text-white">
+                            <Check className="h-3 w-3" />
+                          </span>
+                        )}
+                      </button>
+
+                      <button
+                        type="button"
+                        disabled={krFull}
+                        onClick={() => {
+                          setTeam('kr');
+                          if (errorMessage) onClearError();
+                        }}
+                        className={`relative flex cursor-pointer items-center gap-2.5 rounded-2xl border-2 p-3 text-left transition ${
+                          krFull
+                            ? 'cursor-not-allowed border-[#EAE4DC] bg-[#F5F2ED] opacity-60'
+                            : team === 'kr'
+                              ? 'border-[#2D63A8] bg-[#EEF4FC] shadow-xs'
+                              : 'border-[#EAE4DC] bg-white hover:border-[#A8C4E6]'
+                        }`}
+                      >
+                        <span className="text-2xl">🇰🇷</span>
+                        <div className="min-w-0">
+                          <div className="text-sm font-bold text-[#22201E]">{t.teamName.kr}</div>
+                          <div className="text-[11px] font-medium text-[#7A736A]">
+                            {krFull ? t.teamFullBadge : t.teamCapacity(krCount, 5)}
+                          </div>
+                        </div>
+                        {team === 'kr' && (
+                          <span className="absolute top-2 right-2 flex h-5 w-5 items-center justify-center rounded-full bg-[#2D63A8] text-white">
+                            <Check className="h-3 w-3" />
+                          </span>
+                        )}
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* STEP 2 INSIDE ROOM: Name Input (Required) */}
+                  <div>
+                    <div className="mb-1 flex items-center justify-between">
+                      <label className="text-xs font-bold text-[#22201E] sm:text-sm">
+                        {t.step2NameLabel}
+                      </label>
+                      <span className="rounded-full bg-[#FDF1EE] px-2 py-0.5 text-[10px] font-bold text-[#C84330]">
+                        {t.requiredBadge}
+                      </span>
+                    </div>
+                    <input
+                      type="text"
+                      required
+                      autoFocus
+                      value={name}
+                      onChange={(e) => {
+                        setName(e.target.value);
+                        if (errorMessage) onClearError();
+                      }}
+                      placeholder={t.nicknamePlaceholder}
+                      maxLength={24}
+                      className={`w-full rounded-xl border-2 px-3.5 py-2.5 text-sm font-medium text-[#22201E] transition outline-none ${
+                        trimmedName
+                          ? 'border-[#CFE5D9] bg-white focus:border-[#22201E]'
+                          : 'border-[#DED6CA] bg-[#FAF8F5] focus:border-[#22201E] focus:bg-white'
+                      }`}
+                    />
+                  </div>
+
+                  {/* First presenting team (only if room currently has 0 online members) */}
+                  {!roomHasMembers && (
+                    <div className="flex items-center justify-between gap-2 rounded-xl bg-[#FAF8F5] px-3 py-2">
+                      <span className="text-[11px] font-semibold text-[#6B655E]">
+                        {t.firstTurnLabel}
+                      </span>
+                      <div className="flex gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => setFirstTeam('tw')}
+                          className={`cursor-pointer rounded-lg px-2.5 py-1 text-xs font-bold transition ${
+                            firstTeam === 'tw'
+                              ? 'bg-[#D9533F] text-white'
+                              : 'bg-white text-[#5E5851]'
+                          }`}
+                        >
+                          🇹🇼 {t.teamShort.tw}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setFirstTeam('kr')}
+                          className={`cursor-pointer rounded-lg px-2.5 py-1 text-xs font-bold transition ${
+                            firstTeam === 'kr'
+                              ? 'bg-[#2D63A8] text-white'
+                              : 'bg-white text-[#5E5851]'
+                          }`}
+                        >
+                          🇰🇷 {t.teamShort.kr}
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  {errorMessage && (
+                    <div className="flex items-start gap-2 rounded-xl border border-[#F3C6BF] bg-[#FDF1EE] px-3 py-2 text-xs font-semibold text-[#C84330]">
+                      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                      <span>{errorMessage}</span>
+                    </div>
+                  )}
+
+                  <button
+                    type="submit"
+                    disabled={isJoining || !canJoin}
+                    className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[#22201E] px-6 py-3.5 text-base font-bold text-white shadow-sm transition hover:bg-[#383430] disabled:cursor-not-allowed disabled:opacity-45"
+                  >
+                    <span>{joinButtonText}</span>
+                    {canJoin && <ArrowRight className="h-5 w-5" />}
+                  </button>
+                </div>
+              </form>
+            )}
           </div>
 
           {/* Guide & Illustration Preview (Order 2 on mobile, Left column on desktop) */}
@@ -454,7 +470,7 @@ export function Lobby({
         </div>
       </main>
 
-      {/* Subtle footer link for Teacher Dual-View so students never think a lock icon means the site needs a password */}
+      {/* Subtle footer link for Teacher Dual-View */}
       <footer className="mx-auto flex w-full max-w-6xl items-center justify-center px-3 pb-4 sm:justify-end sm:px-6">
         <button
           type="button"
