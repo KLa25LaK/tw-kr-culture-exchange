@@ -8,8 +8,9 @@ import { TopBar } from './components/TopBar';
 import { TopicSelector } from './components/TopicSelector';
 import { PresenterView } from './components/PresenterView';
 import { ListenerView } from './components/ListenerView';
+import { SummaryView } from './components/SummaryView';
 import { TeacherPreview } from './components/TeacherPreview';
-import { AlertCircle, Lock, PartyPopper, RotateCcw, X } from 'lucide-react';
+import { AlertCircle, Lock, X } from 'lucide-react';
 
 const TEACHER_PASSCODE = '2026';
 const TEACHER_UNLOCK_KEY = 'twkr_teacher_unlocked';
@@ -241,6 +242,7 @@ export default function App() {
       const fullTeam: Team = errorDetail === 'KR_FULL' ? 'kr' : 'tw';
       return t.errTeamFull(t.teamName[fullTeam]);
     }
+    if (errorCode === 'KICKED') return t.kickedNotice;
     if (errorCode === 'FIREBASE_NOT_CONFIGURED') {
       return '尚未填入 Firebase 設定，請先在 src/firebaseConfig.ts 貼上你的 Firebase 設定值。';
     }
@@ -354,7 +356,12 @@ export default function App() {
         clientId={clientId}
         status={status}
         onSwitchTeam={() => sendAction({ type: 'switch_team' })}
-        onResetRoom={() => sendAction({ type: 'reset_room', presentingTeam: 'tw' })}
+        onClaimLeader={() => sendAction({ type: 'claim_leader' })}
+        onKickMember={(memberId, memberTeam) =>
+          sendAction({ type: 'kick_member', memberId, memberTeam })
+        }
+        onEndSession={() => sendAction({ type: 'end_session' })}
+        onResetRoom={() => sendAction({ type: 'reset_room' })}
         onLeave={leaveRoom}
       />
 
@@ -382,24 +389,14 @@ export default function App() {
 
       {/* Main Phase Router */}
       <main>
-        {roomState.phase === 'all_done' && (
-          <div className="mx-auto flex min-h-[75vh] max-w-2xl flex-col items-center justify-center px-4 py-12 text-center animate-pop-in">
-            <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-br from-[#D9533F] to-[#2D63A8] text-white shadow-md">
-              <PartyPopper className="h-10 w-10" />
-            </div>
-            <h1 className="text-2xl font-bold text-[#22201E] sm:text-3xl">{t.allDoneTitle}</h1>
-            <p className="mt-3 max-w-lg text-base leading-relaxed text-[#6B655E]">
-              {t.allDoneDesc}
-            </p>
-            <button
-              type="button"
-              onClick={() => sendAction({ type: 'reset_room', presentingTeam: 'tw' })}
-              className="mt-8 inline-flex cursor-pointer items-center gap-2 rounded-2xl bg-[#22201E] px-6 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#3A3734]"
-            >
-              <RotateCcw className="h-4 w-4" />
-              {t.resetSessionBtn}
-            </button>
-          </div>
+        {(roomState.phase === 'summary' || roomState.phase === 'all_done') && (
+          <SummaryView
+            lang={lang}
+            subLang={subLang}
+            roomState={roomState}
+            onResume={() => sendAction({ type: 'resume_session' })}
+            onReset={() => sendAction({ type: 'reset_room' })}
+          />
         )}
 
         {roomState.phase === 'selecting' && (
@@ -423,6 +420,9 @@ export default function App() {
               clientId={clientId}
               onBackToTopics={() => sendAction({ type: 'back_to_topics' })}
               onStartQa={() => sendAction({ type: 'start_qa' })}
+              onSelectResponder={(responderId, responderName) =>
+                sendAction({ type: 'select_responder', responderId, responderName })
+              }
               onSelectQuestion={(questionIndex) =>
                 sendAction({ type: 'select_question', questionIndex })
               }
@@ -436,6 +436,7 @@ export default function App() {
               subLang={subLang}
               roomState={roomState}
               topic={currentTopic}
+              clientId={clientId}
             />
           )
         )}

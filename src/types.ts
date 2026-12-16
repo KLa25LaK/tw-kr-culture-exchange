@@ -2,7 +2,7 @@ export type Lang = 'zh-TW' | 'ko' | 'en';
 
 export type Team = 'tw' | 'kr';
 
-export type Phase = 'selecting' | 'introducing' | 'qa' | 'all_done';
+export type Phase = 'selecting' | 'introducing' | 'qa' | 'all_done' | 'summary';
 
 export interface LocalizedText {
   'zh-TW': string;
@@ -24,6 +24,7 @@ export interface Member {
   id: string;
   name: string;
   team: Team;
+  joinedAt?: number;
 }
 
 export interface RoomEvent {
@@ -39,21 +40,40 @@ export interface RoomEvent {
   ts: number;
 }
 
+export interface PreEndSnapshot {
+  phase: Exclude<Phase, 'summary'>;
+  presentingTeam: Team;
+  currentTopicId: string | null;
+  activeQuestionIndex: number | null;
+  activeQuestionOwnerId: string | null;
+  activeQuestionOwnerName: string | null;
+  activeResponderId: string | null;
+  activeResponderName: string | null;
+}
+
 export interface RoomState {
   code: string;
   presentingTeam: Team;
   phase: Phase;
   currentTopicId: string | null;
   completedTopicIds: string[];
+  discussedHistory: Record<string, number[]>;
   activeQuestionIndex: number | null;
   activeQuestionOwnerId: string | null;
   activeQuestionOwnerName: string | null;
+  activeResponderId: string | null;
+  activeResponderName: string | null;
   askedQuestionIndices: number[];
   lastAnsweredQuestionIndex: number | null;
+  leaders: {
+    tw: string | null;
+    kr: string | null;
+  };
   members: {
     tw: Member[];
     kr: Member[];
   };
+  preEndSnapshot: PreEndSnapshot | null;
   lastEvent: RoomEvent | null;
   createdAt: number;
   updatedAt: number;

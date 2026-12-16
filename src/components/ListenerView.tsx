@@ -7,15 +7,20 @@ interface ListenerViewProps {
   subLang: Lang | null;
   roomState: RoomState;
   topic: Topic;
+  clientId: string;
 }
 
-export function ListenerView({ lang, subLang, roomState, topic }: ListenerViewProps) {
+export function ListenerView({ lang, subLang, roomState, topic, clientId }: ListenerViewProps) {
   const t = UI[lang];
   const presentingTeam = roomState.presentingTeam;
   const isTw = presentingTeam === 'tw';
   const activeIdx = roomState.activeQuestionIndex;
   const activeQuestion = activeIdx !== null ? topic.questions[activeIdx] : null;
   const askedCount = roomState.askedQuestionIndices.length;
+  const responderName = roomState.activeResponderName;
+  const isCalledOnMe = Boolean(
+    roomState.activeResponderId && roomState.activeResponderId === clientId
+  );
 
   // ===================== PHASE: INTRODUCING (One-Screen Fit — Pure Illustration Only!) =====================
   if (roomState.phase === 'introducing') {
@@ -91,7 +96,7 @@ export function ListenerView({ lang, subLang, roomState, topic }: ListenerViewPr
               }`}
             />
 
-            <div className="mb-3 flex items-center justify-between">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <span
                 className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold text-white ${
                   isTw ? 'bg-[#D9533F]' : 'bg-[#2D63A8]'
@@ -103,6 +108,21 @@ export function ListenerView({ lang, subLang, roomState, topic }: ListenerViewPr
 
               <span className="text-xs font-semibold text-[#8A8278]">{askedCount} / 5</span>
             </div>
+
+            {/* Highlighted callout when presenter specifically selected a student to answer! */}
+            {responderName && (
+              <div
+                className={`mb-3.5 rounded-2xl border-2 px-4 py-2.5 text-sm font-bold animate-pop-in sm:text-base ${
+                  isCalledOnMe
+                    ? 'border-[#F0A53B] bg-[#FFF7E6] text-[#9E5B08] shadow-xs'
+                    : 'border-[#CFE0F5] bg-[#F2F7FE] text-[#245391]'
+                }`}
+              >
+                {isCalledOnMe
+                  ? t.listenerCalledOnYou(responderName)
+                  : t.listenerCalledOnOther(responderName)}
+              </div>
+            )}
 
             <h2 className="text-xl leading-snug font-bold text-[#1F1D1B] sm:text-2xl lg:text-3xl">
               {activeQuestion[lang]}
@@ -123,6 +143,20 @@ export function ListenerView({ lang, subLang, roomState, topic }: ListenerViewPr
       ) : (
         /* Waiting between questions during Q&A — Image + Status Card BOTH fit on one screen! */
         <div className="flex h-full w-full flex-col items-center justify-center gap-3">
+          {responderName && (
+            <div
+              className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border-2 px-4 py-1.5 text-xs font-bold shadow-2xs animate-pop-in sm:text-sm ${
+                isCalledOnMe
+                  ? 'border-[#F0A53B] bg-[#FFF7E6] text-[#9E5B08]'
+                  : 'border-[#CFE0F5] bg-[#F2F7FE] text-[#245391]'
+              }`}
+            >
+              {isCalledOnMe
+                ? t.listenerCalledOnYou(responderName)
+                : t.listenerCalledOnOther(responderName)}
+            </div>
+          )}
+
           {roomState.lastAnsweredQuestionIndex !== null && (
             <div className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#CBEAD9] bg-[#ECF8F3] px-4 py-1.5 text-xs font-bold text-[#187051] shadow-2xs animate-pop-in sm:text-sm">
               <CheckCircle2 className="h-4 w-4 shrink-0" />

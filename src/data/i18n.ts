@@ -70,6 +70,32 @@ export interface UIStrings {
   askingByBadge: (name: string) => string;
   pushedToPartnerNotice: (num: number) => string;
 
+  // Leader & Kick
+  leaderBadge: string;
+  claimLeaderBtn: string;
+  kickMemberBtn: string;
+  kickMemberConfirm: (name: string) => string;
+  kickedNotice: string;
+
+  // Responder selection
+  assignResponderLabel: string;
+  anyoneResponder: string;
+  listenerCalledOnYou: (name: string) => string;
+  listenerCalledOnOther: (name: string) => string;
+
+  // End session & Warm Summary
+  endSessionBtn: string;
+  endSessionConfirm: string;
+  summaryTitle: string;
+  summarySubtitle: string;
+  summaryParticipantsHeading: string;
+  summaryTopicsHeading: (count: number) => string;
+  summaryQuestionsCount: (count: number) => string;
+  summaryNoTopicsYet: string;
+  summaryIntroOnlyNote: string;
+  summaryUndoBtn: string;
+  summaryThankYouFooter: string;
+
   // Selecting phase
   yourTurnToPresent: string;
   pickTopicTitle: string;
@@ -196,6 +222,29 @@ export const UI: Record<Lang, UIStrings> = {
     askingByBadge: (name) => `${name} 提問中`,
     pushedToPartnerNotice: (num) => `問題 ${num} 已顯示在對方螢幕，答完請按下方按鈕（不需全問完）`,
 
+    leaderBadge: '組長',
+    claimLeaderBtn: '接任組長',
+    kickMemberBtn: '移出',
+    kickMemberConfirm: (name) => `確定要將「${name}」移出這個房間嗎？（適合用來清理斷線回不來的帳號）`,
+    kickedNotice: '你已被組長移出房間，若不小心被移出可以隨時重新加入。',
+
+    assignResponderLabel: '指定對方回答',
+    anyoneResponder: '自由回答',
+    listenerCalledOnYou: (name) => `🎯 輪到你回答囉！（${name}）`,
+    listenerCalledOnOther: (name) => `🎯 請「${name}」回答這一題`,
+
+    endSessionBtn: '結束今日交流',
+    endSessionConfirm: '確定要結束今天所有問題，並顯示今日交流回顧畫面嗎？（按錯還是可以返回喔！）',
+    summaryTitle: '今天的台韓文化交流圓滿結束！',
+    summarySubtitle: '謝謝台灣組與韓國組每一位同學熱情的分享與聆聽，希望今天的對話成為大家美好的回憶 💛',
+    summaryParticipantsHeading: '今天參與的夥伴',
+    summaryTopicsHeading: (count) => `今天一起聊過的文化主題（共 ${count} 個）`,
+    summaryQuestionsCount: (count) => `共討論了 ${count} 個問題`,
+    summaryNoTopicsYet: '今天剛見面暖身！期待下次再一起探索更多台韓日常文化。',
+    summaryIntroOnlyNote: '完成了這個主題的文化介紹',
+    summaryUndoBtn: '不小心按錯了？回到剛才的畫面',
+    summaryThankYouFooter: '再次感謝大家的參與，下次再見！다시 만나요! See you next time!',
+
     yourTurnToPresent: '輪到你們組介紹囉！',
     pickTopicTitle: '請挑選一個尚未介紹的主題',
     pickTopicDesc: (remaining) =>
@@ -317,6 +366,29 @@ export const UI: Record<Lang, UIStrings> = {
     askingByBadge: (name) => `${name} 질문 중`,
     pushedToPartnerNotice: (num) => `질문 ${num}이 상대방 화면에 표시 중이에요 (다 묻지 않아도 언제든 주제 종료 가능)`,
 
+    leaderBadge: '조장',
+    claimLeaderBtn: '조장 맡기',
+    kickMemberBtn: '내보내기',
+    kickMemberConfirm: (name) => `「${name}」님을 방에서 내보낼까요? (연결이 끊겨 돌아오지 않는 계정을 정리할 때 사용하세요)`,
+    kickedNotice: '조장에 의해 방에서 나갔습니다. 실수였다면 언제든 다시 입장할 수 있어요.',
+
+    assignResponderLabel: '답변할 친구 지정',
+    anyoneResponder: '자유 답변',
+    listenerCalledOnYou: (name) => `🎯 지금 대답할 차례예요! (${name})`,
+    listenerCalledOnOther: (name) => `🎯 「${name}」님이 대답해 주세요!`,
+
+    endSessionBtn: '오늘 교류 마치기',
+    endSessionConfirm: '모든 질문을 마치고 오늘의 교류 마무리 화면으로 이동할까요? (실수로 눌러도 다시 돌아갈 수 있어요!)',
+    summaryTitle: '오늘의 한-대만 문화 교류가 마무리되었어요!',
+    summarySubtitle: '열정적으로 이야기를 나누어 준 대만 팀과 한국 팀 모두 정말 고마워요. 오늘의 대화가 멋진 추억이 되었길 바라요 💛',
+    summaryParticipantsHeading: '함께 참여한 친구들',
+    summaryTopicsHeading: (count) => `오늘 함께 나눈 문화 주제 (총 ${count}개)`,
+    summaryQuestionsCount: (count) => `총 ${count}개 질문 토론`,
+    summaryNoTopicsYet: '오늘 반갑게 인사했어요! 다음에는 더 많은 문화 이야기를 함께 나눠요.',
+    summaryIntroOnlyNote: '이 주제의 문화 소개를 함께 들었어요',
+    summaryUndoBtn: '실수로 눌렀나요? 방금 화면으로 돌아가기',
+    summaryThankYouFooter: '참여해 주셔서 진심으로 감사합니다! 下次再見！See you next time!',
+
     yourTurnToPresent: '우리 팀이 소개할 차례예요!',
     pickTopicTitle: '아직 소개하지 않은 주제를 선택하세요',
     pickTopicDesc: (remaining) =>
@@ -437,6 +509,29 @@ export const UI: Record<Lang, UIStrings> = {
       `${name} is asking Question ${num} — wait until they click "Done with This Question" to pick the next one.`,
     askingByBadge: (name) => `${name} asking`,
     pushedToPartnerNotice: (num) => `Question ${num} is live on partners’ screens (you can finish the topic anytime)`,
+
+    leaderBadge: 'Leader',
+    claimLeaderBtn: 'Become Leader',
+    kickMemberBtn: 'Remove',
+    kickMemberConfirm: (name) => `Remove "${name}" from this room? (Useful if someone disconnected and cannot return.)`,
+    kickedNotice: 'You were removed from the room by the team leader. You can rejoin anytime if needed.',
+
+    assignResponderLabel: 'Call on Partner',
+    anyoneResponder: 'Anyone',
+    listenerCalledOnYou: (name) => `🎯 Your turn to answer! (${name})`,
+    listenerCalledOnOther: (name) => `🎯 Calling on ${name} to answer`,
+
+    endSessionBtn: 'Wrap Up Session',
+    endSessionConfirm: 'End all questions now and show today’s warm recap screen? (You can still go back if clicked by mistake!)',
+    summaryTitle: 'Today’s Taiwan–Korea Exchange is Complete!',
+    summarySubtitle: 'Thank you to everyone on both the Taiwan and Korea teams for sharing your stories and listening warmly 💛',
+    summaryParticipantsHeading: 'Today’s Participants',
+    summaryTopicsHeading: (count) => `Cultural Topics Shared Today (${count})`,
+    summaryQuestionsCount: (count) => `${count} questions discussed`,
+    summaryNoTopicsYet: 'Great warm-up meeting today! Looking forward to exploring more daily culture next time.',
+    summaryIntroOnlyNote: 'Shared the cultural introduction for this topic',
+    summaryUndoBtn: 'Clicked by mistake? Go back to where we were',
+    summaryThankYouFooter: 'Thank you all for participating! 下次再見！다시 만나요!',
 
     yourTurnToPresent: 'Your Team’s Turn to Present!',
     pickTopicTitle: 'Choose an Unpresented Topic',

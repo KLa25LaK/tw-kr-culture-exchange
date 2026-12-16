@@ -14,6 +14,7 @@ import {
   Radio,
   Undo2,
   Lock,
+  UserCheck,
 } from 'lucide-react';
 
 interface PresenterViewProps {
@@ -24,6 +25,7 @@ interface PresenterViewProps {
   clientId: string;
   onBackToTopics: () => void;
   onStartQa: () => void;
+  onSelectResponder: (responderId: string | null, responderName: string | null) => void;
   onSelectQuestion: (index: number) => void;
   onClearQuestion: () => void;
   onMarkAnswered: () => void;
@@ -38,6 +40,7 @@ export function PresenterView({
   clientId,
   onBackToTopics,
   onStartQa,
+  onSelectResponder,
   onSelectQuestion,
   onClearQuestion,
   onMarkAnswered,
@@ -165,6 +168,8 @@ export function PresenterView({
   );
   const isLockedByOther = activeIdx !== null && ownerOnline && ownerId !== clientId;
   const isAnyQuestionLocked = activeIdx !== null && ownerOnline;
+  const partnerMembers = roomState.members[otherTeam];
+  const selectedResponderId = roomState.activeResponderId;
 
   return (
     <div className="mx-auto flex h-[calc(100dvh-3rem)] max-w-5xl flex-col px-3 py-2.5 sm:px-5 sm:py-3 animate-fade-in">
@@ -226,6 +231,54 @@ export function PresenterView({
           </div>
         )}
       </div>
+
+      {/* Assign Responder Bar: Presenter can directly pick which partner student should answer! */}
+      {partnerMembers.length > 0 && (
+        <div className="mb-1.5 flex shrink-0 items-center gap-1.5 overflow-x-auto rounded-2xl border border-[#EAE4DC] bg-white px-3 py-1.5 shadow-2xs">
+          <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-bold text-[#6B655E]">
+            <UserCheck className="h-3.5 w-3.5 text-[#D9533F]" />
+            <span>{t.assignResponderLabel}:</span>
+          </span>
+
+          <button
+            type="button"
+            disabled={isLockedByOther}
+            onClick={() => onSelectResponder(null, null)}
+            className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold transition ${
+              selectedResponderId === null
+                ? 'bg-[#22201E] text-white'
+                : isLockedByOther
+                  ? 'cursor-not-allowed bg-[#F5F2EC] text-[#A8A096]'
+                  : 'cursor-pointer bg-[#F3EFE9] text-[#5E5851] hover:bg-[#E7E0D6]'
+            }`}
+          >
+            {t.anyoneResponder}
+          </button>
+
+          {partnerMembers.map((member) => {
+            const isPicked = selectedResponderId === member.id;
+            return (
+              <button
+                key={member.id}
+                type="button"
+                disabled={isLockedByOther}
+                onClick={() => onSelectResponder(member.id, member.name)}
+                className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold transition ${
+                  isPicked
+                    ? isTw
+                      ? 'bg-[#2D63A8] text-white shadow-xs'
+                      : 'bg-[#D9533F] text-white shadow-xs'
+                    : isLockedByOther
+                      ? 'cursor-not-allowed bg-[#F5F2EC] text-[#A8A096]'
+                      : 'cursor-pointer bg-[#F5F9FE] text-[#245391] hover:bg-[#E2EEFC]'
+                }`}
+              >
+                {otherTeam === 'kr' ? '🇰🇷' : '🇹🇼'} {member.name}
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       {/* 5 Compact Question Cards — locked while any question is active until its owner clicks "Done"! */}
       <div className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto py-0.5">
