@@ -9,17 +9,22 @@ import { TopicSelector } from './components/TopicSelector';
 import { PresenterView } from './components/PresenterView';
 import { ListenerView } from './components/ListenerView';
 import { SummaryView } from './components/SummaryView';
+import { TeacherAdmin } from './components/TeacherAdmin';
 import { TeacherPreview } from './components/TeacherPreview';
 import { AlertCircle, Lock, X } from 'lucide-react';
 
 const TEACHER_PASSCODE = '2026';
 const TEACHER_UNLOCK_KEY = 'twkr_teacher_unlocked';
 
+type AppMode = 'student' | 'admin' | 'preview';
+
 const PASSCODE_COPY: Record<
   Lang,
   {
-    title: string;
-    desc: string;
+    adminTitle: string;
+    adminDesc: string;
+    previewTitle: string;
+    previewDesc: string;
     placeholder: string;
     submit: string;
     cancel: string;
@@ -27,24 +32,30 @@ const PASSCODE_COPY: Record<
   }
 > = {
   'zh-TW': {
-    title: '教師雙視角測試模式',
-    desc: '請輸入教師密碼以開啟台灣組／韓國組同步對照畫面。',
-    placeholder: '請輸入 4 位數密碼',
+    adminTitle: '教師後台管理',
+    adminDesc: '請輸入教師密碼以管理學生正式房與測試房。',
+    previewTitle: '教師雙視角測試',
+    previewDesc: '請輸入教師密碼以開啟台灣組／韓國組雙視角測試。',
+    placeholder: '請輸入教師密碼',
     submit: '確認進入',
     cancel: '取消',
     wrong: '密碼錯誤，請重新輸入。',
   },
   ko: {
-    title: '교사용 양쪽 화면 테스트',
-    desc: '대만 팀과 한국 팀 화면을 동시에 보려면 교사 비밀번호를 입력하세요.',
-    placeholder: '비밀번호 4자리 입력',
+    adminTitle: '교사 관리 페이지',
+    adminDesc: '학생 방을 관리하려면 교사 비밀번호를 입력하세요.',
+    previewTitle: '교사 양쪽 화면 테스트',
+    previewDesc: '대만·한국 양쪽 화면 테스트를 열려면 교사 비밀번호를 입력하세요.',
+    placeholder: '비밀번호 입력',
     submit: '확인',
     cancel: '취소',
     wrong: '비밀번호가 일치하지 않습니다.',
   },
   en: {
-    title: 'Teacher Split-Screen Test',
-    desc: 'Enter the teacher passcode to open the Taiwan & Korea side-by-side preview.',
+    adminTitle: 'Teacher Admin Panel',
+    adminDesc: 'Enter the teacher passcode to manage student rooms.',
+    previewTitle: 'Teacher Dual-View Test',
+    previewDesc: 'Enter the teacher passcode to open the Taiwan & Korea dual-view test.',
     placeholder: 'Enter passcode',
     submit: 'Unlock',
     cancel: 'Cancel',
@@ -57,9 +68,13 @@ function isEmbedMode(): boolean {
   return params.get('embed') === '1';
 }
 
-function isPreviewModeInitial(): boolean {
+function getInitialRequestedMode(): AppMode {
   const params = new URLSearchParams(window.location.search);
-  return params.get('preview') === '1' || window.location.pathname === '/preview';
+  if (params.get('admin') === '1' || window.location.pathname.endsWith('/admin')) return 'admin';
+  if (params.get('preview') === '1' || window.location.pathname.endsWith('/preview')) {
+    return 'preview';
+  }
+  return 'student';
 }
 
 function detectInitialLang(): Lang {
@@ -85,14 +100,15 @@ function getRoomCodeFromUrl(): string {
 }
 
 export default function App() {
-  const [teacherUnlocked, setTeacherUnlocked] = useState<boolean>(
-    () => sessionStorage.getItem(TEACHER_UNLOCK_KEY) === '1'
+  const initialRequested = getInitialRequestedMode();
+  const initiallyUnlocked = sessionStorage.getItem(TEACHER_UNLOCK_KEY) === '1';
+
+  const [teacherUnlocked, setTeacherUnlocked] = useState<boolean>(initiallyUnlocked);
+  const [appMode, setAppMode] = useState<AppMode>(
+    initialRequested !== 'student' && initiallyUnlocked ? initialRequested : 'student'
   );
-  const [previewMode, setPreviewMode] = useState<boolean>(
-    () => isPreviewModeInitial() && sessionStorage.getItem(TEACHER_UNLOCK_KEY) === '1'
-  );
-  const [showPasscodeModal, setShowPasscodeModal] = useState<boolean>(
-    () => isPreviewModeInitial() && sessionStorage.getItem(TEACHER_UNLOCK_KEY) !== '1'
+  const [pendingTeacherMode, setPendingTeacherMode] = useState<'admin' | 'preview' | null>(
+    initialRequested !== 'student' && !initiallyUnlocked ? initialRequested : null
   );
   const [passcodeInput, setPasscodeInput] = useState<string>('');
   const [passcodeError, setPasscodeError] = useState<boolean>(false);
@@ -128,61 +144,63 @@ export default function App() {
     }
   };
 
-  const enterTeacherPreview = () => {
+  const enterTeacherMode = (mode: 'admin' | 'preview') => {
     const url = new URL(window.location.href);
-    url.searchParams.set('preview', '1');
     url.searchParams.delete('room');
+    url.searchParams.delete('admin');
+    url.searchParams.delete('preview');
+    url.searchParams.set(mode, '1');
     window.history.replaceState({}, '', url.toString());
-    setPreviewMode(true);
+    setAppMode(mode);
   };
 
-  const requestTeacherPreview = () => {
+  const requestTeacherMode = (mode: 'admin' | 'preview') => {
     if (teacherUnlocked) {
-      enterTeacherPreview();
+      enterTeacherMode(mode);
       return;
     }
+    setPendingTeacherMode(mode);
     setPasscodeInput('');
     setPasscodeError(false);
-    setShowPasscodeModal(true);
   };
 
   const handlePasscodeSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!pendingTeacherMode) return;
     if (passcodeInput.trim() === TEACHER_PASSCODE) {
       sessionStorage.setItem(TEACHER_UNLOCK_KEY, '1');
       setTeacherUnlocked(true);
-      setShowPasscodeModal(false);
+      const target = pendingTeacherMode;
+      setPendingTeacherMode(null);
       setPasscodeError(false);
       setPasscodeInput('');
-      enterTeacherPreview();
+      enterTeacherMode(target);
     } else {
       setPasscodeError(true);
     }
   };
 
   const closePasscodeModal = () => {
-    setShowPasscodeModal(false);
+    setPendingTeacherMode(null);
     setPasscodeError(false);
     setPasscodeInput('');
-    if (isPreviewModeInitial()) {
-      const url = new URL(window.location.href);
-      url.searchParams.delete('preview');
-      if (url.pathname === '/preview') url.pathname = '/';
-      window.history.replaceState({}, '', url.toString());
-    }
-  };
-
-  const exitTeacherPreview = () => {
     const url = new URL(window.location.href);
+    url.searchParams.delete('admin');
     url.searchParams.delete('preview');
-    if (url.pathname === '/preview') url.pathname = '/';
     window.history.replaceState({}, '', url.toString());
-    setPreviewMode(false);
   };
 
-  // Auto-join when opened inside TeacherPreview iframe (?room=DEMO1&autoTeam=tw)
+  const exitTeacherMode = () => {
+    const url = new URL(window.location.href);
+    url.searchParams.delete('admin');
+    url.searchParams.delete('preview');
+    window.history.replaceState({}, '', url.toString());
+    setAppMode('student');
+  };
+
+  // Auto-join when opened inside TeacherPreview iframe (?room=TEACHER_DUAL_TEST&autoTeam=tw)
   useEffect(() => {
-    if (previewMode || autoJoinedRef.current) return;
+    if (appMode !== 'student' || autoJoinedRef.current) return;
     const params = new URLSearchParams(window.location.search);
     const autoTeam = params.get('autoTeam');
     const code = getRoomCodeFromUrl();
@@ -195,17 +213,17 @@ export default function App() {
         initialPresentingTeam: 'tw',
       });
     }
-  }, [previewMode, joinRoom]);
+  }, [appMode, joinRoom]);
 
-  // Sync URL ?room=CODE when inside a room (skip in embedded split-screen)
+  // Sync URL ?room=CODE when inside a student room (skip in embedded split-screen)
   useEffect(() => {
-    if (previewMode || isEmbedMode()) return;
+    if (appMode !== 'student' || isEmbedMode()) return;
     const url = new URL(window.location.href);
     if (roomState?.code) {
       url.searchParams.set('room', roomState.code);
       window.history.replaceState({}, '', url.toString());
     }
-  }, [roomState?.code, previewMode]);
+  }, [roomState?.code, appMode]);
 
   // Show helpful transition toast on turn swaps
   useEffect(() => {
@@ -250,11 +268,17 @@ export default function App() {
     return errorDetail || t.errConnection;
   }, [errorCode, errorDetail, t]);
 
-  if (previewMode && teacherUnlocked) {
-    return <TeacherPreview lang={lang} onExit={exitTeacherPreview} />;
+  // Independent Space 2: Teacher Admin Panel (?admin=1)
+  if (appMode === 'admin' && teacherUnlocked) {
+    return <TeacherAdmin lang={lang} onExit={exitTeacherMode} />;
   }
 
-  // Not joined yet -> show Lobby (+ optional Teacher Passcode Modal)
+  // Independent Space 3: Teacher Dual-View Test (?preview=1)
+  if (appMode === 'preview' && teacherUnlocked) {
+    return <TeacherPreview lang={lang} onExit={exitTeacherMode} />;
+  }
+
+  // Independent Space 1: Student Lobby (+ Teacher Passcode Gate Modal)
   if (!roomState || !myTeam) {
     return (
       <>
@@ -266,10 +290,11 @@ export default function App() {
           errorMessage={errorMessage}
           onClearError={clearError}
           onJoin={joinRoom}
-          onOpenTeacherPreview={requestTeacherPreview}
+          onOpenTeacherAdmin={() => requestTeacherMode('admin')}
+          onOpenTeacherPreview={() => requestTeacherMode('preview')}
         />
 
-        {showPasscodeModal && (
+        {pendingTeacherMode !== null && (
           <div
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-xs animate-fade-in"
             onClick={closePasscodeModal}
@@ -284,8 +309,16 @@ export default function App() {
                     <Lock className="h-5 w-5" />
                   </div>
                   <div>
-                    <h2 className="text-base font-bold text-[#22201E]">{passCopy.title}</h2>
-                    <p className="text-xs text-[#7A736A]">{passCopy.desc}</p>
+                    <h2 className="text-base font-bold text-[#22201E]">
+                      {pendingTeacherMode === 'admin'
+                        ? passCopy.adminTitle
+                        : passCopy.previewTitle}
+                    </h2>
+                    <p className="text-xs text-[#7A736A]">
+                      {pendingTeacherMode === 'admin'
+                        ? passCopy.adminDesc
+                        : passCopy.previewDesc}
+                    </p>
                   </div>
                 </div>
                 <button
@@ -365,7 +398,6 @@ export default function App() {
         onLeave={leaveRoom}
       />
 
-      {/* In-Room Error Banner (e.g., team full when switching, or sync error) */}
       {errorMessage && (
         <div className="fixed top-14 left-1/2 z-50 flex max-w-md -translate-x-1/2 items-center gap-2 rounded-2xl border border-[#F3C6BF] bg-[#FDF1EE] px-4 py-2.5 text-xs font-bold text-[#C84330] shadow-lg animate-pop-in">
           <AlertCircle className="h-4 w-4 shrink-0" />
@@ -380,14 +412,12 @@ export default function App() {
         </div>
       )}
 
-      {/* Toast Notification — placed safely below TopBar with pointer-events-none so it NEVER blocks bottom buttons! */}
       {toast && (
         <div className="pointer-events-none fixed top-14 left-1/2 z-50 max-w-[90vw] -translate-x-1/2 rounded-full bg-[#22201E]/95 px-4 py-2 text-center text-xs font-bold text-white shadow-lg sm:text-sm animate-pop-in">
           {toast}
         </div>
       )}
 
-      {/* Main Phase Router */}
       <main>
         {(roomState.phase === 'summary' || roomState.phase === 'all_done') && (
           <SummaryView

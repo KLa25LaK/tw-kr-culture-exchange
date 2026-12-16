@@ -31,6 +31,7 @@ interface LobbyProps {
     isLeader?: boolean;
     initialPresentingTeam: Team;
   }) => void;
+  onOpenTeacherAdmin: () => void;
   onOpenTeacherPreview: () => void;
 }
 
@@ -65,6 +66,7 @@ export function Lobby({
   errorMessage,
   onClearError,
   onJoin,
+  onOpenTeacherAdmin,
   onOpenTeacherPreview,
 }: LobbyProps) {
   const t = UI[lang];
@@ -523,8 +525,17 @@ export function Lobby({
         </div>
       </main>
 
-      {/* Subtle footer link for Teacher Dual-View */}
-      <footer className="mx-auto flex w-full max-w-6xl items-center justify-center px-3 pb-4 sm:justify-end sm:px-6">
+      {/* Two independent subtle footer links: Teacher Admin & Teacher Dual-View Test */}
+      <footer className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-center gap-2 px-3 pb-4 sm:justify-end sm:px-6">
+        <button
+          type="button"
+          onClick={onOpenTeacherAdmin}
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-medium text-[#9A9288] transition hover:bg-white hover:text-[#4A4540]"
+        >
+          <Lock className="h-3 w-3" />
+          <span>{t.teacherAdminBtn}</span>
+        </button>
+        <span className="text-[#DDD6CC]">·</span>
         <button
           type="button"
           onClick={onOpenTeacherPreview}
