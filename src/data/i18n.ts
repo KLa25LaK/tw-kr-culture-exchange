@@ -211,7 +211,7 @@ export const UI: Record<Lang, UIStrings> = {
       '介紹完按下「進入提問」，點選 5 個問題之一，對方螢幕會即時跳出該題目。',
       '對方回答完按「回答完了」，可續問下一題，或「結束這題」換對方介紹！',
     ],
-    teacherPreviewBtn: '教師雙視角測試模式',
+    teacherPreviewBtn: '教師後台／雙視角測試',
 
     roomLabel: '房間',
     copyLink: '複製邀請連結',
@@ -362,7 +362,7 @@ export const UI: Record<Lang, UIStrings> = {
       '소개가 끝나면 「질문 시작」을 누르고 5개의 질문 중 하나를 선택해 상대방 화면에 띄웁니다.',
       '상대방이 대답을 마치면 「답변 완료」를 누르고, 다음 질문을 하거나 「주제 마치기」로 차례를 바꿉니다!',
     ],
-    teacherPreviewBtn: '교사용 양쪽 화면 테스트',
+    teacherPreviewBtn: '교사 관리 / 양쪽 화면 테스트',
 
     roomLabel: '방',
     copyLink: '초대 링크 복사',
@@ -513,7 +513,7 @@ export const UI: Record<Lang, UIStrings> = {
       'Click "Start Q&A" and tap any of the 5 questions to pop it up on your partners’ screens.',
       'Click "Answered" once they reply, ask another question, or end the topic to swap turns!',
     ],
-    teacherPreviewBtn: 'Teacher Split-Screen Test',
+    teacherPreviewBtn: 'Teacher Dashboard & Dual-View',
 
     roomLabel: 'Room',
     copyLink: 'Copy Invite Link',
