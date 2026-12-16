@@ -495,7 +495,7 @@ export function useRoomFirebase() {
       const roomRef = ref(db, `rooms/${code}`);
       const now = Date.now();
       const isPresenter = myTeam === state.presentingTeam;
-      const isMyTeamLeader = state.leaders[myTeam] === clientId;
+      const isMyTeamLeader = myTeam === 'tw' && state.leaders.tw === clientId;
 
       try {
         switch (payload.type) {
@@ -811,7 +811,7 @@ export function useRoomFirebase() {
           }
 
           case 'end_session': {
-            if (state.phase === 'summary') return;
+            if (!isMyTeamLeader || state.phase === 'summary') return;
             const snapshot: PreEndSnapshot = {
               phase: state.phase,
               presentingTeam: state.presentingTeam,
@@ -832,7 +832,9 @@ export function useRoomFirebase() {
           }
 
           case 'resume_session': {
-            if (state.phase !== 'summary' && state.phase !== 'all_done') return;
+            if (!isMyTeamLeader || (state.phase !== 'summary' && state.phase !== 'all_done')) {
+              return;
+            }
             const snap = state.preEndSnapshot;
             if (snap) {
               await update(roomRef, {
@@ -849,7 +851,6 @@ export function useRoomFirebase() {
                 lastEvent: { kind: 'session_resumed', ts: now },
               });
             } else {
-              // Fallback if ended naturally after 14 topics -> go back to selecting
               await update(roomRef, {
                 phase: 'selecting',
                 preEndSnapshot: null,
@@ -861,6 +862,7 @@ export function useRoomFirebase() {
           }
 
           case 'reset_room': {
+            if (!isMyTeamLeader) return;
             await update(roomRef, {
               presentingTeam: 'tw',
               phase: 'selecting',

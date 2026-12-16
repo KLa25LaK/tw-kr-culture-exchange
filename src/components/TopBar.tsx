@@ -155,8 +155,8 @@ export function TopBar({
               </span>
             </button>
 
-            {/* Quick "End Session" button on tablet/desktop (also inside Roster modal on mobile!) */}
-            {roomState.phase !== 'summary' && (
+            {/* Quick "End Session" button — ONLY visible to Team Leader! */}
+            {isMyTeamLeader && roomState.phase !== 'summary' && (
               <button
                 type="button"
                 onClick={handleRequestEndSession}
@@ -354,8 +354,8 @@ export function TopBar({
               </div>
             </div>
 
-            {/* End Session Prominent Button inside Modal (works great on mobile too!) */}
-            {roomState.phase !== 'summary' && (
+            {/* End Session Prominent Button inside Modal — ONLY visible to Team Leader! */}
+            {isMyTeamLeader && roomState.phase !== 'summary' && (
               <div className="mt-3">
                 <button
                   type="button"
@@ -396,7 +396,7 @@ export function TopBar({
                   </button>
                 )}
 
-                {!isHiddenCode && (
+                {isMyTeamLeader && !isHiddenCode && (
                   <button
                     type="button"
                     onClick={() => {

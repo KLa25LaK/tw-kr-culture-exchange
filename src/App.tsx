@@ -394,6 +394,7 @@ export default function App() {
             lang={lang}
             subLang={subLang}
             roomState={roomState}
+            isLeader={myTeam === 'tw' && roomState.leaders.tw === clientId}
             onResume={() => sendAction({ type: 'resume_session' })}
             onReset={() => sendAction({ type: 'reset_room' })}
           />

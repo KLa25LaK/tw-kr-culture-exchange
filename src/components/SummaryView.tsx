@@ -7,6 +7,7 @@ interface SummaryViewProps {
   lang: Lang;
   subLang: Lang | null;
   roomState: RoomState;
+  isLeader: boolean;
   onResume: () => void;
   onReset: () => void;
 }
@@ -15,6 +16,7 @@ export function SummaryView({
   lang,
   subLang,
   roomState,
+  isLeader,
   onResume,
   onReset,
 }: SummaryViewProps) {
@@ -186,31 +188,33 @@ export function SummaryView({
       <div className="mt-6 rounded-3xl border border-[#EAE4DC] bg-white p-5 text-center shadow-xs">
         <p className="text-sm font-semibold text-[#5E5851]">{t.summaryThankYouFooter}</p>
 
-        <div className="mt-4 flex flex-col items-center justify-center gap-2.5 sm:flex-row">
-          {canUndo && (
+        {isLeader && (
+          <div className="mt-4 flex flex-col items-center justify-center gap-2.5 sm:flex-row">
+            {canUndo && (
+              <button
+                type="button"
+                onClick={onResume}
+                className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 border-[#22201E] bg-white px-5 py-3 text-sm font-bold text-[#22201E] transition hover:bg-[#FAF8F5] sm:w-auto"
+              >
+                <Undo2 className="h-4 w-4" />
+                <span>{t.summaryUndoBtn}</span>
+              </button>
+            )}
+
             <button
               type="button"
-              onClick={onResume}
-              className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 border-[#22201E] bg-white px-5 py-3 text-sm font-bold text-[#22201E] transition hover:bg-[#FAF8F5] sm:w-auto"
+              onClick={() => {
+                if (window.confirm(t.resetThisRoomConfirm)) {
+                  onReset();
+                }
+              }}
+              className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[#22201E] px-5 py-3 text-sm font-bold text-white shadow-xs transition hover:bg-[#3A3734] sm:w-auto"
             >
-              <Undo2 className="h-4 w-4" />
-              <span>{t.summaryUndoBtn}</span>
+              <RotateCcw className="h-4 w-4" />
+              <span>{t.resetSessionBtn}</span>
             </button>
-          )}
-
-          <button
-            type="button"
-            onClick={() => {
-              if (window.confirm(t.resetThisRoomConfirm)) {
-                onReset();
-              }
-            }}
-            className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[#22201E] px-5 py-3 text-sm font-bold text-white shadow-xs transition hover:bg-[#3A3734] sm:w-auto"
-          >
-            <RotateCcw className="h-4 w-4" />
-            <span>{t.resetSessionBtn}</span>
-          </button>
-        </div>
+          </div>
+        )}
       </div>
     </div>
   );
