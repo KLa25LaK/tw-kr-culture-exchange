@@ -30,6 +30,12 @@ export interface UIStrings {
   nicknameLabel: string;
   nicknamePlaceholder: string;
   selectTeamLabel: string;
+  step1CountryLabel: string;
+  step2NameLabel: string;
+  step3RoomLabel: string;
+  requiredBadge: string;
+  needCountryBtn: string;
+  needNameBtn: string;
   teamCapacity: (count: number, max: number) => string;
   teamFullBadge: string;
   firstTurnLabel: string;
@@ -144,6 +150,12 @@ export const UI: Record<Lang, UIStrings> = {
     nicknameLabel: '你的名字或暱稱',
     nicknamePlaceholder: '例如：小明 / 민수 / Alex',
     selectTeamLabel: '選擇你的組別（每組 1–5 人）',
+    step1CountryLabel: '1. 選擇你的國家（每組 1–5 人）',
+    step2NameLabel: '2. 輸入你的名字',
+    step3RoomLabel: '3. 選擇要進入的房間（同組點同一間即可）',
+    requiredBadge: '必填',
+    needCountryBtn: '請先選擇國家（台灣 / 韓國）',
+    needNameBtn: '請先輸入你的名字',
     teamCapacity: (count, max) => `目前 ${count} / ${max} 人`,
     teamFullBadge: '已滿 5 人',
     firstTurnLabel: '新房間預設先介紹的組別',
@@ -256,6 +268,12 @@ export const UI: Record<Lang, UIStrings> = {
     nicknameLabel: '이름 또는 닉네임',
     nicknamePlaceholder: '예: 민수 / 小明 / Alex',
     selectTeamLabel: '소속 팀 선택 (팀당 1–5명)',
+    step1CountryLabel: '1. 국가를 선택하세요 (팀당 1–5명)',
+    step2NameLabel: '2. 이름을 입력하세요',
+    step3RoomLabel: '3. 입장할 방 선택 (같은 조는 같은 방 클릭)',
+    requiredBadge: '필수',
+    needCountryBtn: '먼저 국가(대만 / 한국)를 선택하세요',
+    needNameBtn: '이름을 입력해 주세요',
     teamCapacity: (count, max) => `현재 ${count} / ${max}명`,
     teamFullBadge: '정원 마감 (5명)',
     firstTurnLabel: '새 방에서 먼저 발표할 팀',
@@ -368,6 +386,12 @@ export const UI: Record<Lang, UIStrings> = {
     nicknameLabel: 'Your Name / Nickname',
     nicknamePlaceholder: 'e.g. Alex / 小明 / 민수',
     selectTeamLabel: 'Choose Your Team (1–5 students per team)',
+    step1CountryLabel: '1. Choose Your Country (1–5 per team)',
+    step2NameLabel: '2. Enter Your Name',
+    step3RoomLabel: '3. Tap a Room to Join (same room as partners)',
+    requiredBadge: 'Required',
+    needCountryBtn: 'Please select your country first',
+    needNameBtn: 'Please enter your name first',
     teamCapacity: (count, max) => `${count} / ${max} joined`,
     teamFullBadge: 'Full (5/5)',
     firstTurnLabel: 'First presenting team (for new room)',
